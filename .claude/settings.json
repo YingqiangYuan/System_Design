@@ -1,5 +1,5 @@
 {
-    "model": "opus",
+    "model": "haiku",
     "permissions": {
         "defaultMode": "acceptEdits",
         "deny": [
@@ -20,7 +20,7 @@
             "Write(./README-cn.md)",
             "Write(./TICKET.md)",
             "Write(./CLAUDE.md)",
-            "Write(learn_xyz_template/**/*.py)",
+            "Write(learn_system_design/**/*.py)",
             "Write(tests/**/*.py)",
             "Write(scripts/**/*.py)",
             "Read(========== Bash Section ==========)",
