@@ -101,12 +101,9 @@ flowchart TB
         Crawler[爬虫与索引任务 Worker 集群]
     end
     ZK[(ZooKeeper Ensemble)]
-    HBase -->|竞选唯一 Master, 监听 Region 分配| ZK
-    HDFS -->|主备心跳, 故障自动切换| ZK
-    Crawler -->|领取任务分片, 释放已完成分片| ZK
-    ZK -.->|变更通知| HBase
-    ZK -.->|变更通知| HDFS
-    ZK -.->|变更通知| Crawler
+    HBase <-->|选举与 Region 分配／变更通知| ZK
+    HDFS <-->|主备心跳与故障切换／变更通知| ZK
+    Crawler <-->|任务分片领取释放／变更通知| ZK
 ```
 
 这张图里，HBase、HDFS 和爬虫集群各自是一批彼此独立的分布式系统，它们不直接互相通信协调，而是统一把选举、心跳、任务分片这些强一致性要求极高的操作交给同一套 ZooKeeper 集群去仲裁，ZooKeeper 是它们共同的下游协调层。这样设计带来的价值很直接：
