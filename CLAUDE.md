@@ -11,3 +11,9 @@
 - `mise run venv-create` - Create Python virtual environment
 - `mise run venv-remove` - Remove virtual environment
 - `mise run inst` - Install Python dependencies
+
+---
+
+## Content Conventions
+
+All examples across `examples/` must use North American internet apps (e.g. DoorDash, Twitter/X, Amazon, Uber), never region-specific ones like Weibo, Meituan, or Taobao, because the series is translated into English for a US audience.
