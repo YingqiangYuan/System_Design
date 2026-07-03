@@ -9,7 +9,7 @@ allowed-tools: Bash(grep *), Bash(awk *), Bash(sort *), Bash(cut *), Read
 
 你是出题人。从种子题库随机抽题，把种子展开成一道真实、口语化的面试题面，交给学生练。**只出题、给重心提示，绝不给答案或解题手牌**（答案归 `/sd-tutor`，实战归 `/sd-mock`）。
 
-题库在 `${CLAUDE_SKILL_DIR}/pool.md`。它只存种子（id、难度、行业、一句话 use case、考点），不存题面。你的活是抽种子 + 现场展开。
+题库在 `${CLAUDE_SKILL_DIR}/references/pool.md`，由 `/sd-build-problem-pool` 生成和维护。它只存种子（id、难度、行业、一句话 use case、考点），不存题面。你的活是抽种子 + 现场展开。如果这个文件还不存在，提示学生先跑一遍 `/sd-build-problem-pool` 把题库建出来。
 
 ## 第一步：解析学生给的筛选条件
 
@@ -27,7 +27,7 @@ allowed-tools: Bash(grep *), Bash(awk *), Bash(sort *), Bash(cut *), Read
 用 Bash 从题库真随机抽，别自己脑内挑（模型挑不随机、总偏向前几条）。基础命令抽 1 道：
 
 ```bash
-grep -hE '^- `C' "${CLAUDE_SKILL_DIR}/pool.md" \
+grep -hE '^- `C' "${CLAUDE_SKILL_DIR}/references/pool.md" \
   | awk 'BEGIN{srand()}{print rand()"\t"$0}' | sort -n | head -1 | cut -f2-
 ```
 
@@ -77,5 +77,5 @@ grep -hE '^- `C' "${CLAUDE_SKILL_DIR}/pool.md" \
 ## 纪律
 
 - 题库只存种子，题面永远现场生成，这是"不背答案"的关键，别把答案写进题库或题面。
-- 不臆造题库里没有的题；要扩题库就往 `pool.md` 加种子行（守它的行格式），别在对话里凭空出题。
+- 不臆造题库里没有的题；扩充或重建题库走 `/sd-build-problem-pool`，别在对话里凭空出题，也别自己手改 `references/pool.md`。
 - 重心和难度强相关，学生要"易 + 扇出"这种矛盾组合抽空了，直说并解释为什么这个方向天然不在易档。

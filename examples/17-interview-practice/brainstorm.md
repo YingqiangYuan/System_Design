@@ -20,11 +20,12 @@
 
 | skill | 触发后干什么 | 产出 | AI 扮演 |
 |-------|------------|------|---------|
-| 抽题（idea-pool） | 从题库按维度筛或随机抽一道，展开成一句话场景 | 一道题面 + 它考察什么 | 出题人 |
+| 建库（build-problem-pool） | 交互问 1-2 轮（每方向各难度出几道等）→ 按维度 enum 造种子 | 写出/重建 sd-problem 的 pool.md | 题库工程师 |
+| 抽题（problem） | 从题库按维度筛或随机抽一道，展开成一句话场景 | 一道题面 + 它考察什么 | 出题人 |
 | 教学（tutor） | 选题 → 生成标准答案文档 → 针对薄弱环节教 | 一份 standard 格式的答案文档 + 对话教学 | 老师 |
 | 模拟（mock） | 选题 → 建 design.md → 30 轮面试 → 写 debrief.md | design.md（学生写）+ debrief.md（AI 写） | 面试官 |
 
-抽题 skill 是另外两个的地基：教学和模拟默认都先加载它，让学生选一道题再开工。
+题库是地基，但**生成题库**和**抽题**拆成两个 skill：`sd-build-problem-pool` 偶尔手动跑一次把题库刷出来（维度 enum 写死在它里、每档题量是跑的时候输入的变量），`sd-problem` 才是学生天天手打的抽题入口，从 `references/pool.md` 加载。教学和模拟也从同一个 pool 选题。
 
 ---
 
@@ -137,7 +138,8 @@
 
 进度：
 
-- [x] **抽题 skill（`sd-problem`）** — `.claude/skills/sd-problem/`，含 `SKILL.md` + `pool.md`（66 种子）。真随机抽取（awk，兼容 macOS 无 shuf），支持按难度/重心/行业筛，只出题不给答案。
+- [x] **建库 skill（`sd-build-problem-pool`）** — `.claude/skills/sd-build-problem-pool/`，含 `SKILL.md` + `references/dimensions.md`（三维 enum + 每方向难度带 + 参考章节 + 避坑清单）。手动触发（`disable-model-invocation`），交互问题量（按考察方向计数、只在天然难度带内），造种子写进 sd-problem 的 pool。待用户手动跑一遍验收。
+- [x] **抽题 skill（`sd-problem`）** — `.claude/skills/sd-problem/`，`SKILL.md` + `references/pool.md`。真随机抽取（awk，兼容 macOS 无 shuf），按难度/重心/行业筛，只出题不给答案，带种子 id 串给 tutor/mock。pool 现有 66 种子占位，正式版由建库 skill 生成。
 - [ ] **模拟 skill（`sd-mock`）** — 选题 → `mock-interviews/<folder>/design.md`（ascii art）→ 约 30 轮面试 → `debrief.md`。
 - [ ] **教学 skill（`sd-tutor`）** — 选题 → 生成 standard 格式答案文档 → 针对薄弱环节教学。
 - [ ] **17 到 21 正文** — 复盘段方法论章节。
