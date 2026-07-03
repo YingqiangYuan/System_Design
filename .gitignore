@@ -212,3 +212,12 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# macOS
+.DS_Store
+
+# lesson-smith planning artifact (temporary)
+examples/draft-table-of-content.md
+
+# examples/ meta and working docs: underscore-prefixed files stay out of the repo
+examples/_*
