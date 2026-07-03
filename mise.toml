@@ -5,6 +5,7 @@
 claude = "latest"
 python = "3.12"
 uv = "latest"
+"github:cli/cli" = "latest"
 
 # === Tasks
 [tasks.venv-create]
