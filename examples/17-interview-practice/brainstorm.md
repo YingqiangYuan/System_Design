@@ -140,6 +140,8 @@
 
 - [x] **建库 skill（`sd-build-problem-pool`）** — `.claude/skills/sd-build-problem-pool/`，含 `SKILL.md` + `references/dimensions.md`（三维 enum + 每方向难度带 + 参考章节 + 避坑清单）。手动触发（`disable-model-invocation`），交互问题量（按考察方向计数、只在天然难度带内），造种子写进 sd-problem 的 pool。待用户手动跑一遍验收。
 - [x] **抽题 skill（`sd-problem`）** — `.claude/skills/sd-problem/`，`SKILL.md` + `references/pool.md`。真随机抽取（awk，兼容 macOS 无 shuf），按难度/重心/行业筛，只出题不给答案，带种子 id 串给 tutor/mock。pool 现有 66 种子占位，正式版由建库 skill 生成。
-- [ ] **模拟 skill（`sd-mock`）** — 选题 → `mock-interviews/<folder>/design.md`（ascii art）→ 约 30 轮面试 → `debrief.md`。
-- [ ] **教学 skill（`sd-tutor`）** — 选题 → 生成 standard 格式答案文档 → 针对薄弱环节教学。
+- [x] **教学 skill（`sd-tutor`）** — `.claude/skills/sd-tutor/`，`SKILL.md` + `references/example-standard.md`（自包含的初级标准）+ `references/teaching-playbook.md`（诊断表 + 每步教法 + 无牌可打/认不出重心两个横切场景 + 难档答案文档变形）。定题 → 生成 standard 格式答案文档写进 `tutor-sessions/<folder>/answer.md` → 让学生读并说卡点 → 对症教学（可讲解）。
+- [x] **模拟 skill（`sd-mock`）** — `.claude/skills/sd-mock/`，`SKILL.md` + `references/design-template.md`（ascii 白板）+ `references/interviewer-playbook.md`（面试官准则 + 追问弹药 + 难度侧重 + 复盘结构）。定题不透题 → 建 `mock-interviews/<folder>/design.md` → 约 30 轮只面不教 → 写 `debrief.md`（点评挂到学生原话）→ 荐 `/sd-tutor` 看答案。
 - [ ] **17 到 21 正文** — 复盘段方法论章节。
+
+会话产物（`mock-interviews/`、`tutor-sessions/`）已 gitignore，是学生本地练习产出，不进仓库。
