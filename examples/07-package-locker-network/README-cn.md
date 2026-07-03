@@ -49,6 +49,7 @@ erDiagram
 | compartment_id | int | 预留锁定的具体格口 |
 | status | str | 状态，active 生效、used 已投件、expired 已超时 |
 | expires_at | datetime | 预留过期时间，过期未投件则作废 |
+| package_size | Size | 预留时就确定的包裹尺寸，投件时据它建包裹 |
 
 Compartment 也加一个字段，把它和站点、预留连起来：
 
@@ -67,28 +68,38 @@ Compartment 也加一个字段，把它和站点、预留连起来：
 
 ```python
 class TryReserveResult(BaseModel):
-    success: bool                    # 是否抢到
+    success: bool                    # 是否抢到这个格口
     compartment_id: int | None = None
 
-def try_reserve_compartment(compartment_id: int, courier_id: int) -> TryReserveResult:
+def try_reserve_compartment(compartment_id: int) -> TryReserveResult:
     # step 1: 执行一条带条件的更新：
     #         UPDATE compartment SET status='reserved'
     #         WHERE id = compartment_id AND status = 'free'
     # step 2: 看这条更新影响的行数
-    #         影响 1 行  -> 抢到了，顺便建一条 Reservation，success=True
+    #         影响 1 行  -> 抢到了，success=True
     #         影响 0 行  -> 别人已经先抢走，success=False
-    # step 3: 不做"先查再改"，抢没抢到完全由 step 1 的返回行数决定
+    # step 3: 只改格口状态、不建预留；预留记录由业务层 reserve 来建，
+    #         这样预留能一并存下 courier、package_size 等完整信息
     ...
 ```
 
 **学生：** 我明白了，把"查有没有空 → 再改成预留"这两步，合并成一条"只有还空闲才改得动"的更新，靠影响行数判断成没成。
 
-**讲师：** 对，这就是并发抢资源最顺手的一把钥匙。其余底层函数补充这些，逻辑和第 06 篇一脉相承：
+**讲师：** 对，这就是并发抢资源最顺手的一把钥匙。还有一个第 06 篇的函数在这一版**必须改签名**：`find_free_compartment`。第 06 篇它只认一个 `package_size`、只返回单个格口；现在有了多站点，它得认站点，还要返回一批候选，交给 `reserve` 逐个去抢。其余底层函数补充如下，逻辑都和第 06 篇一脉相承：
 
 ```python
+class FindFreeCompartmentsRequest(BaseModel):
+    station_id: int
+    package_size: Size
+
+def find_free_compartment(req: FindFreeCompartmentsRequest) -> list[Compartment]:
+    # step 1: 在 station_id 这个站点里，筛出 status==free 且装得下 package_size 的格口
+    # step 2: 按"装得下的最小尺寸"排序，返回候选列表（可能多个，也可能为空）
+    ...
+
 def release_reservation(reservation_id: int) -> None:
     # step 1: 把 Reservation.status 改成 expired
-    # step 2: 对应格口 status 从 reserved 改回 free
+    # step 2: 对应格口 status 从 reserved 改回 free，并把该站点该尺寸空闲数 +1
     ...
 
 def get_station_free_counts(station_id: int) -> "FreeCountBySize":
@@ -97,7 +108,7 @@ def get_station_free_counts(station_id: int) -> "FreeCountBySize":
     ...
 ```
 
-投件、取件用到的 `create_package`、`occupy_compartment`、`release_compartment`、`generate_pickup_code`、`validate_pickup_code`、`mark_package_picked` 全部沿用第 06 篇，签名不变。
+投件、取件用到的 `create_package`、`occupy_compartment`、`release_compartment`、`generate_pickup_code`、`validate_pickup_code`、`mark_package_picked` 沿用第 06 篇，签名不变。
 
 ---
 
@@ -118,11 +129,13 @@ class ReserveResult(BaseModel):
     message: str | None = None
 
 def reserve(req: ReserveRequest) -> ReserveResult:
-    # step 1: find_free_compartment 在该站点找出装得下的候选空格口（可能多个）
-    # step 2: 逐个调 try_reserve_compartment 去抢
-    # step 3: 有一个返回 success=True 就成功，返回预留号和格口号
-    # step 4: 候选全被别人抢光 -> 返回 success=False, message="该站点已满"
-    # step 5: 抢成功后，顺手把缓存里该站点该尺寸的空闲数减 1
+    # step 1: find_free_compartment(station_id, package_size) 拿到候选空格口列表
+    # step 2: 逐个调 try_reserve_compartment 去抢，直到某个返回 success=True
+    # step 3: 抢到后，业务层建一条 Reservation，存下 courier_id、compartment_id、
+    #         package_size、expires_at，拿到 reservation_id；
+    #         同时把缓存里该站点该尺寸的空闲数减 1
+    # step 4: 返回 success=True、reservation_id、compartment_id
+    # step 5: 候选全被别人抢光 -> 返回 success=False, message="该站点已满"
     ...
 ```
 
@@ -133,7 +146,8 @@ class DropOffRequest(BaseModel):
 
 def drop_off(req: DropOffRequest) -> DropOffResult:
     # step 1: 按 reservation_id 找到预留，校验它 active 且未过期
-    # step 2: create_package 建包裹，落到预留锁定的那个格口
+    # step 2: create_package 建包裹，尺寸取预留里存的 package_size，
+    #         落到预留锁定的那个格口
     # step 3: occupy_compartment 把格口从 reserved 改成 occupied
     # step 4: 预留 status 改成 used
     #         step 2 3 4 同一个事务
@@ -158,7 +172,19 @@ def reclaim_expired() -> None:
     ...
 ```
 
-`pick_up` 和第 06 篇几乎一样，只多一件事：取件成功后把缓存里该站点该尺寸空闲数加 1。`find_nearby_stations(位置, 尺寸)` 则是按城区圈出附近站点、读缓存里的空闲数排序返回。
+`pick_up` 和第 06 篇几乎一样，只多一件事：取件成功后把缓存里该站点该尺寸空闲数加 1。查附近站点则补一个业务查询：
+
+```python
+class FindNearbyStationsRequest(BaseModel):
+    district: str
+    package_size: Size
+
+def find_nearby_stations(req: FindNearbyStationsRequest) -> list[Station]:
+    # step 1: 按 district 圈出同城区的站点
+    # step 2: 读缓存里每个站点该尺寸的空闲数，过滤掉没空位的
+    # step 3: 返回还有空位的站点列表
+    ...
+```
 
 预留撞上并发的时序，是这一篇最该看清的一张图：
 

@@ -47,7 +47,7 @@ erDiagram
 | 字段 | 类型 | 含义 |
 |------|------|------|
 | id | int | 日志唯一编号 |
-| locker_id | int | 产生这条日志的柜机 |
+| station_id | int | 产生这条日志的站点（本篇一站一台柜机，直接用 station_id 标识柜机） |
 | package_id | int | 涉及的包裹 |
 | action | str | 操作类型，opened 开门、picked_up 已取走 |
 | occurred_at | datetime | 操作在柜机上真实发生的时间 |
@@ -62,6 +62,8 @@ Station 补两个字段，Package 补一个：
 | Package.carrier_id | int | 这个包裹属于哪家承运商 |
 
 **讲师：** 经纬度只存下来还不够。要能"查我附近三公里、还有空大格口的站点"，普通的经纬度范围条件在几千站点上会慢。所以位置不是一个普通字段，它需要一种**能按邻近度检索的索引**，下一节的地理检索函数就建在它上面。
+
+还要先说清一件事，免得后面概念含糊：这一版**一个站点就是一台柜机控制器**，我们直接用 station_id 标识它，不单独建 Locker 实体，所以 LockerLog、离线开门里认的都是 station_id。将来若一个站点要装多台独立柜机，再把 Locker 拆成实体、让日志挂到 Locker 下也不迟。
 
 ---
 
@@ -107,7 +109,7 @@ def find_stations_by_geo(q: GeoQuery) -> list[Station]:
     # step 3: 按距离从近到远排序返回
     ...
 
-def append_locker_log(locker_id: int, package_id: int, action: str,
+def append_locker_log(station_id: int, package_id: int, action: str,
                       occurred_at: datetime) -> None:
     # step 1: 在柜机本地追加一条 LockerLog，synced = False
     # step 2: 联网时由同步任务批量回传
@@ -131,29 +133,44 @@ class RecommendReserveRequest(BaseModel):
 
 def recommend_and_reserve(req: RecommendReserveRequest) -> ReserveResult:
     # step 1: find_stations_by_geo 圈出收件人附近、有合适空格口的站点，按距离排序
-    # step 2: 从最近的站点开始，逐个 try_reserve_compartment 去抢一个格口
-    # step 3: 抢到就建预留、更新缓存计数，返回；最近的满了就退到次近的
+    # step 2: 从最近的站点开始，先用 find_free_compartment(station_id, package_size)
+    #         找该站点的候选空格口，再逐个 try_reserve_compartment 去抢
+    # step 3: 抢到就由业务层建预留、把缓存计数减 1，返回；最近的满了就退到次近的
     # step 4: 附近一圈都满 -> 返回 success=False, message="附近暂无可用格口"
+    ...
+```
+
+**讲师：** 还有一处必须改：从这一篇起，投件发的是**签名码**，不再是第 07 篇那个要回数据库查的随机码，否则柜机断网时没法本地验真。`drop_off` 其余沿用第 07 篇，只换发码这一步。
+
+```python
+def drop_off(req: DropOffRequest) -> DropOffResult:
+    # step 1-4: 同第 07 篇，凭预留建包裹、占格口、预留标已用，同一个事务
+    # step 5: 改调 generate_signed_pickup_code(package_id, compartment_id, expires_at)
+    #         expires_at 取投件时刻起的保管期，例如 3 天后；
+    #         签成的自包含码发给收件人，它能被柜机离线验真，正是 offline_pickup 的前提
+    # step 6-7: 同第 07 篇，通知入队、返回格口号和签名码
     ...
 ```
 
 ```python
 class OfflinePickupRequest(BaseModel):
     code: SignedCode
-    locker_id: int
+    station_id: int
 
 def offline_pickup(req: OfflinePickupRequest) -> PickUpResult:
     # 这个动作跑在柜机边缘，断网也能完成
     # step 1: verify_signed_code_locally 本地验签、验过期，不连后端
     # step 2: 无效 -> 返回失败
-    # step 3: 打开 payload 里 compartment_id 对应的柜门
-    # step 4: append_locker_log 在本地记一条 picked_up 日志（synced=False）
-    # step 5: 返回成功；平台此刻还不知道，等联网回传
+    # step 3: 查本地日志，若这个 code 已在本站开过门，拒绝重复开
+    #         （签名码本身不带"已用"状态，断网期内靠本地日志去重）
+    # step 4: 打开 payload 里 compartment_id 对应的柜门
+    # step 5: append_locker_log 在本地记一条 picked_up 日志（synced=False）
+    # step 6: 返回成功；平台此刻还不知道，等联网回传
     ...
 ```
 
 ```python
-def sync_and_reconcile(locker_id: int) -> None:
+def sync_and_reconcile(station_id: int) -> None:
     # 柜机联网后调用
     # step 1: 取出本地所有 synced=False 的日志，批量回传平台
     # step 2: 平台按日志把包裹状态收敛：

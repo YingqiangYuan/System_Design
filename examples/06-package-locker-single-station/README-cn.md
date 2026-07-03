@@ -179,7 +179,10 @@ def validate_pickup_code(code: str) -> ValidatePickupCodeResult:
     # step 2: used 已为 True 则无效（已经取过）
     # step 3: expires_at 已过则无效（已过期）
     # step 4: 都通过则返回对应 package_id
+    ...
+```
 
+```python
 def mark_package_picked(package_id: int) -> Package:
     # step 1: 包裹 status 改成 picked_up，compartment_id 清空
     # step 2: 对应 PickupCode.used 置 True
