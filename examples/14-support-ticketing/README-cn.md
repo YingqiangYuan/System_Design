@@ -278,7 +278,8 @@ def route_ticket(req: RouteRequest) -> RouteResult:
     # step 1: 读工单的 priority 和它该进哪个队列（按渠道或产品线分队列）
     # step 2: 在该队列里找符合技能、当前负载最轻的 agent
     # step 3: 找到就把 assignee_id 更新到工单上；找不到就留空、工单在队列里等
-    # step 4: 分派本身不改工单的 open/pending 状态，只填 assignee
+    # step 4: 分派本身不改工单的 open/pending 状态，只填 assignee；
+    #         工单从 open 进 pending，是 agent 真正点"接手"那一刻由 transition_ticket 触发
     ...
 ```
 

@@ -193,7 +193,8 @@ class OfflineDownloadResponse(BaseModel):
 
 def prepare_offline_download(user_id: int, episode_id: int) -> OfflineDownloadResponse:
     # step 1: get_episode 取 variants
-    # step 2: 对选定码率 build_cdn_url，但有效期设长一些，够用户下载完整份
+    # step 2: 对每个 variant 都 build_cdn_url，有效期设长一些，够用户下载完整份
+    #         返回各码率地址，由客户端按自己的偏好挑一个下载
     # step 3: 返回下载地址；离线下载就是把整份文件拉到本地，之后播放不再联网
     ...
 ```

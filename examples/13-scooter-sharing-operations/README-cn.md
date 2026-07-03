@@ -258,7 +258,7 @@ stateDiagram-v2
     maintenance --> available: 充满重新投放
 ```
 
-状态机里每一条箭头，后面都对应一个业务动作或一条运营规则。available 到 riding 靠解锁的条件更新，riding 回 available 靠还车，available 到 low_battery 靠上报里的电量检查，low_battery 到 maintenance 靠调度回收，maintenance 回 available 靠重新投放。把它画出来，后面选型和深挖都能指着它说话。
+状态机里每一条箭头，后面都对应一个业务动作或一条运营规则。available 到 riding 靠解锁的条件更新，riding 回 available 靠还车，available 到 low_battery 靠上报里的电量检查，low_battery 到 maintenance 靠调度回收，maintenance 回 available 靠重新投放。这里有个刻意的取舍：骑行途中电量掉到阈值以下，这一版不从 riding 直接转 low_battery，而是等还车回到 available、再由下一次上报的电量检查推成 low_battery，免得车骑到一半被判成不可用。把它画出来，后面选型和深挖都能指着它说话。
 
 ---
 
