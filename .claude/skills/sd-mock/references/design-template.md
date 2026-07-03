@@ -1,17 +1,17 @@
-# <题目一句话> — Mock 白板
+# <one-line problem statement> — Mock whiteboard
 
-> 这是你的白板。数据模型、API、流程、架构图**全写在这里**，图一律用 ascii art 手画，不要 mermaid。面试官会看着它追问。边聊边写，写错就改。
+> This is your whiteboard. Write the data model, API, flows, and architecture diagrams **all here**, and draw every diagram by hand as ascii art, NOT mermaid. The interviewer will follow along and probe. Write as you think; fix mistakes as you go.
 
-## 0. 题目与我的假设
+## 0. Problem and my assumptions
 
-- 题目：
-- 我钉死的范围（做什么 / 不做什么）：
-- 关键假设：
-- 我判断这题的重心在：
+- Problem:
+- Scope I am nailing down (what I do / what I skip):
+- Key assumptions:
+- I judge the center of gravity of this problem to be:
 
-## 1. 数据模型
+## 1. Data model
 
-（实体、关键字段、关系。ascii 画 ER，例：）
+(Entities, key fields, relationships. Draw the ER by hand in ascii, e.g.:)
 
 ```
 +-----------+        +-----------+
@@ -22,13 +22,13 @@
 +-----------+        +-----------+
 ```
 
-## 2. API / 核心操作
+## 2. API / core operations
 
-（关键接口，入参出参。够用就行，别逐个 CRUD 铺开。）
+(Key endpoints, inputs and outputs. Enough to work with — don't spell out every CRUD.)
 
-## 3. 核心流程
+## 3. Core flows
 
-（一件事分几步、哪几步一个事务。ascii 时序 / 步骤：）
+(How one action breaks into steps, and which steps are one transaction. Ascii sequence / steps:)
 
 ```
 Client -> API -> DB
@@ -36,24 +36,24 @@ Client -> API -> DB
    ...
 ```
 
-## 4. 需求（功能 + 非功能）
+## 4. Requirements (feature + non-feature)
 
-- 功能：
-- 非功能（性能 / 规模 / 可用 / 一致性 / 成本 …）：
-- 每条靠上面哪一步兜住：
+- Feature:
+- Non-feature (performance / scale / availability / consistency / cost ...):
+- Which step above holds each one up:
 
-## 5. 选型（建筑块）
+## 5. Selection (building blocks)
 
-（选什么、为什么、为什么不选替代品。）
+(What you pick, why, and why not the alternative.)
 
-## 6. 架构图
+## 6. Architecture diagram
 
-（ascii art，组件 + 数据流。）
-
-```
+(Ascii art, components + data flow.)
 
 ```
 
-## 7. 深挖点
+```
 
-（我知道这里水深的地方，3 到 4 个：）
+## 7. Deep-dive points
+
+(The spots where I know the water runs deep, 3 to 4 of them:)

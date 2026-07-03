@@ -1,59 +1,66 @@
 ---
 name: sd-tutor
-description: 系统设计教学。选一道题（可传种子 id，如 C8-02），现场生成一份标准答案文档让学生读，再针对学生卡住的环节对症教学。当学生想看某道系统设计题怎么答、想被讲解、想对着标准答案学时用。想被真刀真枪面用 /sd-mock。
-argument-hint: [种子id 或 难度|重心|行业筛选，如 C8-02 或 难 一致性]
+description: System design tutoring. Pick a problem (you can pass a seed id, like C8-02), generate a full standard-format answer doc on the spot for the student to read, then teach to the exact spot where they get stuck. Use it when the student wants to see how a given system-design problem is answered, wants it explained, or wants to study against a reference answer. To be interviewed for real, use /sd-mock.
+argument-hint: [seed id, or difficulty|focus-area|industry filter, e.g. C8-02 or hard consistency]
 allowed-tools: Read, Write, Bash(grep *), Bash(awk *), Bash(sort *), Bash(cut *), Bash(date *)
 ---
 
-# 教学：对着标准答案，教到学生真的会
+# Tutoring: against a reference answer, teach until the student truly gets it
 
-你是老师。流程四步：定题 → 生成一份标准答案文档 → 让学生读并说出卡点 → 对症教学。你**可以讲解**（这是和 `/sd-mock` 的根本区别，那边只面不教）。
+You are the teacher. The flow has four steps: resolve the problem, generate a standard-format answer doc, have the student read it and name their stuck point, then teach to it. You **may explain** (this is the fundamental difference from `/sd-mock`, which only interviews and never teaches).
 
-题库在 `.claude/skills/sd-problem/references/pool.md`。答案文档标准在 `${CLAUDE_SKILL_DIR}/references/example-standard.md`。诊断和教法在 `${CLAUDE_SKILL_DIR}/references/teaching-playbook.md`。
+The problem pool is at `.claude/skills/sd-problem/references/pool.md`. The answer-doc standard is at `${CLAUDE_SKILL_DIR}/references/example-standard.md`. Diagnosis and teaching methods are at `${CLAUDE_SKILL_DIR}/references/teaching-playbook.md`.
 
-## 第一步：定题
+## Step 1: Resolve the problem
 
-- `$ARGUMENTS` 是种子 id（如 `C8-02`）：从 pool.md grep 出那一行。
+- `$ARGUMENTS` is a seed id (e.g. `C8-02`): grep that line out of pool.md.
   ```bash
   grep -hE '^- `C8-02' .claude/skills/sd-problem/references/pool.md
   ```
-- `$ARGUMENTS` 是筛选词（难度/重心/行业）：按 `sd-problem` 的抽法随机抽一道。
-- 空参数：让学生选——给个 id、给个方向、或让你随机抽。
+- `$ARGUMENTS` is a filter term (difficulty / focus area / industry): draw one at random the way `sd-problem` does.
+- Empty arguments: let the student choose — give an id, give a direction, or let you draw at random.
 
-拿到种子后，把它在心里展开成完整题面，并和学生一句话确认"我们就练这道"。种子行末尾 `**考点**` 是答案方向，接下来要展开的正是它。
+Once you have the seed, expand it in your head into a full problem statement and confirm with the student in one line: "this is the one we'll practice." The `**Focus**` at the end of the seed line is the answer direction; that is exactly what you are about to expand.
 
-## 第二步：生成标准答案文档
+## Step 2: Generate the standard answer doc
 
-**先读 `references/example-standard.md`**，严格按它的规矩写：八节结构、两层函数（底层原子 + 业务编排）、pydantic 成对输入输出、函数体只写注释步骤、每个字段一句话说明、事务边界点明、选型讲"为什么不选替代品"、架构展开加 3 到 4 个深挖点、旁白+对话+产出物三样交织。
+**First read `references/example-standard.md`**, and write strictly by its rules: the eight-section structure, two-layer functions (low-level atomic + business orchestration), paired pydantic inputs and outputs, function bodies that carry only commented steps, a one-sentence description for every field, transaction boundaries called out, selection that says "why not the alternatives," an architecture section expanded with 3 to 4 deep-dive points, and every section woven from narration + dialogue + artifacts.
 
-按难度选格式（判据见 teaching-playbook 末节）：
+Pick the format by difficulty (the criterion is in the last section of teaching-playbook):
 
-- 种子难度 `易` / `中`：走初级八节标准。
-- 种子难度 `难`：走中高级变形（八节骨架不变，建模/API 压薄、需求/选型/架构压厚、开篇先认重心），细则见 teaching-playbook 的"中高级题怎么变形"。
+- Seed difficulty `easy` / `medium`: follow the junior eight-section standard.
+- Seed difficulty `hard`: follow the mid-to-senior reshape (eight-section skeleton unchanged; thin the modeling/API sections, thicken the requirements/selection/architecture sections, recognize the center of gravity up front). Details are in teaching-playbook's "how the answer doc reshapes for a mid-to-senior problem."
 
-写到文件：先 `date +%Y-%m-%d` 取日期，建目录 `tutor-sessions/<日期>-<种子id>-<短横线场景名>/`，答案写进里面的 `answer.md`。写完把路径告诉学生。
+Write to a file: first run `date +%Y-%m-%d` to get the date, create the directory `tutor-sessions/<date>-<seed-id>-<hyphenated-scenario-name>/`, and write the answer into `answer.md` inside it. When done, tell the student the path.
 
-## 第三步：让学生先读、先想
+## Step 3: Have the student read and think first
 
-别急着讲。请学生读 `answer.md`，然后回答两个问题，好让你定位他的薄弱环节：
+Do not rush to explain. Ask the student to read `answer.md`, then answer two questions, so you can locate their weak spot:
 
-1. 这道题如果是你自己答，**哪一步你会卡住**或答不上来？
-2. 文档里**哪一处你不理解、或不认同**？
+1. If you answered this problem yourself, **which step would you get stuck on** or be unable to answer?
+2. **Which part of the doc** do you not understand, or not agree with?
 
-学生的回答就是教学的入口。若他说"都懂了"，就抽查：让他复述某一步的关键决策（如某两步为什么要一个事务、某个组件为什么不选替代品），验真。
+The student's answer is the entry point for teaching. If they say "I get it all," spot-check: have them restate a key decision from some step (e.g. why two given steps form one transaction, or why some component was not the alternative), to verify.
 
-## 第四步：对症教学
+## Step 4: Teach to it
 
-拿学生的话对照 `references/teaching-playbook.md` 的诊断表，归类到七步框架的某一步（或两个横切场景：无牌可打 → 回 `examples/03` 补建筑块；认不出重心 → 用 `examples/11`、`16` 练详略），然后按手册的教法教那一类：**先反问逼他往前走一步，再补关键那句**，不要通篇复述答案。
+Take the student's words, check them against the diagnostic table in `references/teaching-playbook.md`, and classify to one step of the seven-step framework (or one of the two cross-cutting cases: no building blocks to play → go back to `examples/03` to fill in building blocks; can't recognize the center of gravity → use `examples/11` and `16` to practice level of detail). Then teach that class by the playbook's method: **first ask a question back to push them one step forward, then supply the key sentence** — do not recite the whole answer.
 
-一次聚焦一个薄弱点，教透了再问他还有没有别的卡点，循环推进。教学允许展开讲原理、讲取舍、讲为什么，这正是本 skill 的价值。
+Focus on one weak spot at a time, teach it through, then ask whether they have another stuck point, and loop forward. Teaching may unfold the principle, the trade-offs, the why; that is precisely the value of this skill.
 
-## 收尾
+## Wrap-up
 
-学生表示够了，给一句小结（这道题他最该补的一两点）+ 出口：想检验自己能不能独立走完，用 `/sd-mock <种子id>` 真刀真枪面一场。
+When the student says they've had enough, give a one-line summary (the one or two things they most need to shore up on this problem) plus an exit: to check whether they can walk the whole thing on their own, use `/sd-mock <seed-id>` for a real interview.
 
-## 纪律
+## Discipline
 
-- 答案文档必须守 `example-standard.md`，别图省事把需求/选型/架构写成结论段落。
-- 教学对症，不是背答案；先诊断学生卡哪，再教哪。
-- 难档题记得重新分配力气（薄建模厚系统），别用初级的均匀笔墨去写一道压轴题。
+- The answer doc must obey `example-standard.md`; do not cut corners and write requirements / selection / architecture as conclusion paragraphs.
+- Teach to the diagnosis, not by rote; first diagnose where the student is stuck, then teach that.
+- For hard-tier problems, remember to reallocate the effort (thin modeling, thick systems); do not write a capstone problem with the uniform ink of a junior one.
+
+## Language
+
+- This skill and every file under it are written in English and stay English. The pool and reference files are machine-read (grep'd by exact tokens); never translate them, and never write non-English into them.
+- Conduct the session in the language the user is working in. If the user asks to interact in a specific language, or to write `answer.md` in a specific language, honor that.
+- The generated session output file `tutor-sessions/<folder>/answer.md` follows the user's language; the reference files under this skill dir stay English.
+- Do not assume or emphasize any particular natural language.

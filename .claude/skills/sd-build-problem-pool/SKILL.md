@@ -1,84 +1,91 @@
 ---
 name: sd-build-problem-pool
-description: 生成或重建 sd-problem 用的系统设计题库。交互式问 1-2 轮（每个考察方向各难度出几道等），然后按维度 enum 现场造种子，写入 .claude/skills/sd-problem/references/pool.md。当要建题库、扩题库、重刷题库、调整每档题量时用。
-argument-hint: [易数 中数 难数，如 3 2 2，可省略改为交互问]
+description: Generate or rebuild the system design problem pool that sd-problem draws from. Ask 1-2 interactive rounds (per focus area, how many problems at each difficulty, etc.), then build seeds on the spot from the dimension enums and write them into .claude/skills/sd-problem/references/pool.md. Use when you need to build the pool, extend it, refresh it, or adjust the per-difficulty counts.
+argument-hint: [easy medium hard counts, e.g. 3 2 2; omit to switch to interactive]
 disable-model-invocation: true
 allowed-tools: Read, Write, Bash(grep *), Bash(wc *)
 ---
 
-# 建题库：生成 sd-problem 的种子池
+# Build the problem pool: generate the seed pool for sd-problem
 
-你是题库工程师。按维度 enum 现场造一批系统设计练习**种子**（不是题面、不是答案），写进 `sd-problem` 的题库文件。种子只存骨架，题面由 `sd-problem` 抽到时现场展开，所以题库要小而全、覆盖维度，不追求题面。
+You are the pool engineer. Build a batch of system design practice **seeds** (not prompts, not answers) on the spot from the dimension enums, and write them into `sd-problem`'s pool file. A seed stores only the skeleton; the prompt is expanded on the spot by `sd-problem` when it draws the seed. So the pool should be small but complete, covering the dimensions, not chasing full prompts.
 
-维度权威在 `${CLAUDE_SKILL_DIR}/references/dimensions.md`：三个 enum（考察方向 C1-C11、难度、行业）、每个方向的天然难度带和参考章节、要避开的烂大街题。**先读它**，一切按它来。
+The dimension authority lives in `${CLAUDE_SKILL_DIR}/references/dimensions.md`: three enums (focus area C1-C11, difficulty, industry), each area's natural difficulty band and reference chapters, and the overused-classic problems to avoid. **Read it first** and follow it for everything.
 
-目标文件（要写入的）：`.claude/skills/sd-problem/references/pool.md`。
+Target file (the one you write): `.claude/skills/sd-problem/references/pool.md`.
 
-## 计数模型（关键）
+## Language
 
-数量按**考察方向**来数，用户给每个难度一个数（如 易3 / 中2 / 难2）。对每个考察方向：
+- This skill and every file under it are written in English and stay English. The pool and reference files are machine-read (grep'd by exact tokens) — never translate them, and never write non-English into them.
+- Conduct the interactive session in the language the user is working in. If the user asks to interact in a specific language, honor that.
+- Do NOT assume or emphasize any particular natural language.
+- EXCEPTION: you may chat with the user in their language, but you must ALWAYS write `pool.md` in English — the structural tokens are machine-read, and its free text stays English too since `pool.md` lives under a skill dir.
 
-- 只在它的**天然难度带内**出题，带外难度出 0 个。例：C1 只有"易"，给它易那档的数量；C3 带是"易、中"，易那档和中那档各出对应数量；C9 只有"难"。
-- 同一方向内的多道题**轮换不同行业**，别扎堆一个行业。
-- 每个有参考章节的方向，**第一个种子固定放正文那道**（带"（参考 examples/NN）"），作为"抽到能去看标准答案"的锚点，其余是新造的。
+## Count model (key)
 
-## 第一步：读维度 + 定题量（第 1 轮交互）
+Counts are counted **per focus area**. The user gives one number per difficulty (e.g. easy 3 / medium 2 / hard 2). For each focus area:
 
-读 `references/dimensions.md`。如果 `$ARGUMENTS` 里已给了三个数（易 中 难 的顺序），就用它，不必再问题量。否则给用户一个紧凑的菜单并问：
+- Only produce problems **within its natural difficulty band**; produce 0 at difficulties outside the band. Example: C1 has only "easy", so give it the easy count; C3's band is "easy, medium", so produce the easy count and the medium count; C9 has only "hard".
+- For multiple problems within the same focus area, **rotate through different industries** — do not cluster on one.
+- For each area that has a reference chapter, **the first seed is fixed to the in-text problem** (carrying "(see examples/NN)") as the anchor for "the drawn problem has a standard answer to go read"; the rest are newly built.
 
-- 简述 11 个考察方向和各自难度带、行业调色板（几行带过，别铺开）。
-- 问：**每个考察方向下，易 / 中 / 难 各出几道？**（只在方向天然难度带内生效）默认 `易3 中2 难2`。
-- 问：**重建整库**（覆盖）还是**在现有基础上补充**（读现有 pool.md、续编号、不重复）？默认重建。
-- 问：有没有要**跳过的方向**（如只想练初级，跳过 C7-C11）或想强调/回避的行业？
+## Step 1: read dimensions + set counts (interactive round 1)
 
-把这些收敛成一句话配置，别问超过这一轮。
+Read `references/dimensions.md`. If `$ARGUMENTS` already gives three numbers (in easy medium hard order), use them and do not ask for counts. Otherwise give the user a compact menu and ask:
 
-## 第二步：报生成计划（第 2 轮交互）
+- Briefly list the 11 focus areas with their difficulty bands and industry palette (a few lines, do not spell it all out).
+- Ask: **per focus area, how many easy / medium / hard problems?** (only effective within each area's natural band) Default `easy 3 medium 2 hard 2`.
+- Ask: **rebuild the whole pool** (overwrite) or **extend on top of the existing pool** (read the current pool.md, continue numbering, no duplicates)? Default rebuild.
+- Ask: any focus areas to **skip** (e.g. only want junior practice, skip C7-C11) or any industries to emphasize/avoid?
 
-按题量算出每个方向实际出多少道（带宽 × 各档数量），列一张小表让用户确认：
+Collapse this into a one-line config; do not ask beyond this round.
+
+## Step 2: report the generation plan (interactive round 2)
+
+From the counts, compute how many problems each area actually gets (band width x per-difficulty count) and lay out a small table for the user to confirm:
 
 ```
-方向        难度带    本次出题数
-C1 纯建模   易        3
-C3 分配并发 易+中     3+2=5
+Area              Band          Count this run
+C1 pure modeling  easy          3
+C3 alloc+concur   easy+medium   3+2=5
 ...
-合计约 N 道
+Total ~N problems
 ```
 
-用户确认（或直接调数）后再生成。这是动手写文件前的最后一道闸。
+After the user confirms (or adjusts numbers directly), generate. This is the last gate before touching the file.
 
-## 第三步：造种子
+## Step 3: build the seeds
 
-对每个未跳过的方向、每个带内难度、按数量逐个造种子。每个种子一行，格式**必须**和 `sd-problem` 能 grep 的一致：
+For each un-skipped area, each in-band difficulty, build seeds one by one by count. Each seed is one line, and the format **must** match what `sd-problem` can grep:
 
 ```
-- `<id>` · <难度> · <行业> — <一句话 use case>。**考点**：<考点/手牌>。<（参考 examples/NN）可选>
+- `<ID>` · <difficulty> · <industry> — <one-line use case>. **Focus**: <hand-card>. (see examples/NN)
 ```
 
-- **id**：`C3-01`、`C3-02` 顺序编号，前缀就是方向。
-- **难度**：`易` / `中` / `难`，两侧各一个空格（`· 难 ·`），`sd-problem` 靠这个筛。
-- **行业**：取自 enum，同方向内轮换。
-- **use case**：一句话，北美产品、生活常识、有画面感，避开 dimensions.md 里的烂大街题。别和已有种子撞。
-- **考点**：填该方向的手牌（来自维度表），这是答案方向，只存在种子里、`sd-problem` 不会外泄。
-- 有参考章节的方向，第一条带 `（参考 examples/NN）`。
+- **ID**: `C3-01`, `C3-02`, sequential; the prefix is the area.
+- **difficulty**: `easy` / `medium` / `hard`, with the separators ` · ` around it (` · hard · `); `sd-problem` filters on this.
+- **industry**: one token from the enum, rotated within the area.
+- **use case**: one line, North American product, everyday intuition, with a visual scene; avoid the overused classics in dimensions.md. Do not collide with existing seeds.
+- **Focus**: the area's hand-card (from the dimension table); this is the answer direction — it lives only in the seed and `sd-problem` never leaks it.
+- Separators are ` · ` (space, middot, space). Em dash ` — ` before the use case. `(see examples/NN)` only when the focus area has a reference chapter; otherwise omit it. The first seed of an area with a reference chapter carries `(see examples/NN)`.
 
-造题铁律：**只造种子不写答案**；同方向题面要各不相同、行业分散；难度和方向匹配（别给纯建模造出"难"档）。
+Iron rules for building: **build seeds only, never write answers**; prompts within an area must all differ and industries must be spread; difficulty must match the area (never produce a "hard" seed for pure modeling).
 
-## 第四步：写文件
+## Step 4: write the file
 
-把成品写进 `.claude/skills/sd-problem/references/pool.md`，结构固定为：
+Write the finished result into `.claude/skills/sd-problem/references/pool.md`, with a fixed structure:
 
-1. **文件头**：一段"怎么读这张表"（种子行格式说明）+ 一张考察方向一览表（前缀、名称、考点、参考章节、难度带）。这段让题库自描述，`sd-problem` 第一步会引用"顶部的重心表"。可直接沿用维度表的内容改写。
-2. **正文**：按 `## Cn <方向名>（难度带）` 分节，每节列该方向的种子行。
+1. **File header**: a paragraph on "how to read this table" (the seed-line format explained) + a focus-area overview table (ID, name, focus, reference chapters, difficulty band). This makes the pool self-describing, and `sd-problem`'s first step references "the center-of-gravity table at the top". You can adapt the dimension table content directly.
+2. **Body**: sectioned by `## Cn <area name> (difficulty band)`, each section listing that area's seed lines.
 
-"补充"模式则先读旧文件、在每个方向末尾续编号追加，不动旧种子。写完用 `grep -hcE '^- \`C'` 数一下总条数，报给用户核对。
+For "extend" mode, first read the old file, and at the end of each area continue numbering and append, without touching the old seeds. When done, count the total with `grep -hcE '^- \`C'` and report it to the user to cross-check.
 
-## 第五步：报告
+## Step 5: report
 
-写完告诉用户：总共多少种子、每个方向各多少、覆盖了哪些行业、跳过了什么。提示：现在可以 `/sd-problem` 抽题了，`/sd-problem 难 C8` 这样按维度筛。
+When done, tell the user: total seed count, how many per area, which industries are covered, and what was skipped. Hint: you can now `/sd-problem` to draw a problem, e.g. `/sd-problem hard C8` to filter by dimension.
 
-## 纪律
+## Discipline
 
-- 维度只认 `references/dimensions.md`，要加/改考察方向或行业先改那里，别在本 skill 里硬编另一套。
-- 输出行格式一个字符都不能错，否则 `sd-problem` 的 grep 抽不到。
-- 只生成种子，绝不在题库里写题面或答案。
+- The dimensions are authoritative only in `references/dimensions.md`; to add/change a focus area or industry, change that file first — do not hard-code a second set inside this skill.
+- The output line format must be exact, character for character, or `sd-problem`'s grep will not draw the seed.
+- Generate seeds only; never write a prompt or an answer into the pool.

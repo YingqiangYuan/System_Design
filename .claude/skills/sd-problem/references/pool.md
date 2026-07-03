@@ -1,153 +1,153 @@
-# 系统设计练习题库（种子池）
+# System design practice problem pool (seed pool)
 
-> 这是 `sd-problem`、`sd-tutor`、`sd-mock` 三个 skill 共用的题库。它**只存种子，不存题面，更不存答案**。每个种子是一行：一个稳定 id、难度、行业皮、一句话 use case、考点。抽到种子后由 skill 现场把它展开成完整题面，所以同一个种子每次跑出来的题面都是新的，不是背答案。
+> This pool is shared by the `sd-problem`, `sd-tutor`, and `sd-mock` skills. It stores **only seeds — no prompts, and definitely no answers**. Each seed is one line: a stable id, a difficulty, an industry skin, a one-line use case, and the focus. After a seed is drawn, the skill expands it into a full prompt on the spot, so the same seed produces a fresh prompt every run — nothing is memorized.
 
-## 怎么读这张表
+## How to read this table
 
-每个种子一行，格式固定，方便 grep 和随机抽取：
+Every seed is one line, in a fixed format, so it is easy to grep and randomly draw:
 
 ```
-- `<id>` · <难度> · <行业> — <一句话 use case>。**考点**：<考察点/手牌>。<（参考 examples/NN）可选>
+- `<id>` · <difficulty> · <industry> — <one-line use case>. **Focus**: <focus / hand-card>. <(see examples/NN) optional>
 ```
 
-- **id** 形如 `C3-04`，前缀 `C1` 到 `C11` 就是考察方向（重心），见下表。想按重心筛就 grep 前缀。
-- **难度** 是 `易` / `中` / `难`，和考察方向强相关（纯建模不会难、百万扇出不会易）。
-- **行业** 是故事外壳，只换皮不换考点。全部北美产品，避开烂大街题（URL 短链、news feed、聊天 IM、打车、停车场）。
-- **参考 examples/NN** 表示这道题在正文里已讲透，专门服务"模拟完再看标准答案"的闭环。
+- **id** looks like `C3-04`; the prefix `C1` through `C11` is the focus area (center of gravity), see the table below. To filter by focus area, grep the prefix.
+- **difficulty** is `easy` / `medium` / `hard`, and correlates strongly with the focus area (pure modeling is never hard; million-connection fan-out is never easy).
+- **industry** is the story skin — it swaps the wrapper, never the focus. All North American products, avoiding overused classics (URL shortener, news feed, chat/IM, ride-hailing, parking lot).
+- **(see examples/NN)** means the problem is worked through in the book text, serving the "mock first, then read the model answer" loop.
 
-## 考察方向（重心）一览
+## Focus-area (center of gravity) overview
 
-| 前缀 | 考察方向 | 考点 / 手牌 | 范例章节 | 天然难度 |
-|------|---------|-----------|---------|---------|
-| C1 | 纯数据建模 | 实体/关系/CRUD，1-1、1-多、多-多 | 02、09 | 易 |
-| C2 | 建模 + 小算法 | 模型之上一段图 / 分配 / 匹配计算 | 09 | 易 / 中 |
-| C3 | 资源分配 + 并发 | 抢共享资源，条件更新看影响行数、超时释放 | 06、07 | 易 / 中 |
-| C4 | 定时任务 + 通知扇出 | 走索引别全表扫，产生与发送队列解耦，幂等 | 10、07 | 中 |
-| C5 | 存储分层 + 网络分发 | 对象存储、冷热分层、CDN、异步转码、去重 | 12 | 中 / 难 |
-| C6 | 实时 + 地理 | 位置洪流拆读写、就近查询、地理索引 | 13 | 中 / 难 |
-| C7 | 集成 + 状态机 | 多渠道幂等接入、状态机、跨系统补偿对账 | 14 | 难 |
-| C8 | 一致性 + 金融正确性 | Decimal、幂等扣款、定权威对账、双分录账本 | 15 | 难 |
-| C9 | 网络 + 规模 / 扇出 | 百万长连接、两级扇出、轮询 vs 长连、限流采样 | 16 | 难 |
-| C10 | 最终一致 + 离线边缘 | 边缘离线校验、自包含凭证、定权威收敛 | 08 | 难 |
-| C11 | 地理调度 + 容量均衡 | 就近推荐预留、城市级均衡、削峰 | 08 | 难 |
-
----
-
-## C1 纯数据建模（易）
-
-- `C1-01` · 易 · 美食 — 菜谱收藏 app，用户存菜谱、食材、标签，还能排一周的餐单（类似 Paprika）。**考点**：菜谱与食材的多-多、餐单与菜谱的多-多，junction 上挂份量。
-- `C1-02` · 易 · 阅读 — 个人书架追踪器，记录读过/在读/想读的书、作者、书单（Goodreads 精简版）。**考点**：书与作者多-多、书与书架多-多，阅读状态放哪。
-- `C1-03` · 易 · 健身 — 健身房会籍与课程目录，会员、会籍等级、课程类型、教练（只建模，不涉预约并发）。**考点**：会员与课程多-多、教练与课程 1-多，会籍是不是独立实体。
-- `C1-04` · 易 · 求职 — 求职申请追踪器，记录公司、岗位、投递、面试阶段（Teal / Huntr 风格）。**考点**：投递与岗位 1-多、阶段用状态字段还是独立实体。
-- `C1-05` · 易 · 生活 — 家庭酒窖藏酒清单，记录每瓶酒的品种、酒庄、产区、年份（CellarTracker 风格）。**考点**：分类维度建模，品种/产区是枚举还是实体。
-- `C1-06` · 易 · 宠物 — 多宠物健康档案，记录宠物、疫苗、体检、用药记录（多只宠物一个主人）。**考点**：主人与宠物 1-多、宠物与各类记录 1-多，记录是否统一抽象。
+| Prefix | Focus area | Focus / reusable pattern | Ref chapters | Natural difficulty |
+|--------|-----------|--------------------------|--------------|--------------------|
+| C1 | Pure data modeling | entities/relationships/CRUD; 1-1, 1-many, many-many | 02, 09 | easy |
+| C2 | Modeling + light algorithm | a graph / allocation / matching step on top of the model | 09 | easy / medium |
+| C3 | Resource allocation + concurrency | grab a shared resource; conditional update by affected rows; timeout release | 06, 07 | easy / medium |
+| C4 | Scheduled jobs + notification fan-out | scan by index not full-table; decouple produce/send with a queue; idempotent | 10, 07 | medium |
+| C5 | Storage tiering + content delivery | object storage; hot/cold tiering; CDN; async transcode; dedup | 12 | medium / hard |
+| C6 | Real-time + geo | location firehose split read/write; nearby query; geo-index | 13 | medium / hard |
+| C7 | Integration + state machine | multi-channel idempotent intake; state machine; cross-system compensation | 14 | hard |
+| C8 | Consistency + financial correctness | Decimal money; idempotent charge; define-the-authority reconciliation; double-entry ledger | 15 | hard |
+| C9 | Network + scale / fan-out | millions of long connections; two-level fan-out; polling vs long-conn; rate-limit + sampling | 16 | hard |
+| C10 | Eventual consistency + offline edge | edge offline validation; self-contained signed credential; define-the-authority convergence | 08 | hard |
+| C11 | Geo-scheduling + capacity balancing | nearby recommend-and-reserve; city-wide balancing; load shedding | 08 | hard |
 
 ---
 
-## C2 建模 + 小算法（易 / 中）
+## C1 Pure data modeling (easy)
 
-- `C2-01` · 易 · 社交 — 朋友出游分账，谁付了钱、怎么分、最后谁欠谁，把一堆账简化成最少笔转账（Splitwise）。**考点**：债务图简化算法。（参考 examples/09）
-- `C2-02` · 易 · 游戏 — 单败淘汰赛程生成器，给一组选手播种、生成对阵、按胜者推进（Challonge 风格）。**考点**：对阵树构造与晋级推进。
-- `C2-03` · 易 · 社交 — 匿名礼物交换（Secret Santa）配对，谁送谁，不能送自己、要避开指定排除对。**考点**：带约束的错排匹配。
-- `C2-04` · 中 · 体育 — 梦幻橄榄球联盟计分，按球员每周数据算队伍得分、排联盟名次（ESPN Fantasy）。**考点**：计分聚合 + 排名。
-- `C2-05` · 中 · 生活 — 聚餐带菜协调器，让大家认领带什么，自动平衡品类别全带甜点。**考点**：品类均衡分配。
-- `C2-06` · 中 · 出行 — 公路旅行拼车座位分配，给定司机、座位数、乘客与上下车点，排座。**考点**：约束下的座位分配。
-
----
-
-## C3 资源分配 + 并发（易 → 中）
-
-- `C3-01` · 易 · 物流 — 包裹自提柜单站点，快递投柜、收件人凭码取件，别把一个格口双占（Amazon Locker）。**考点**：空闲格口分配，条件更新防双占。（参考 examples/06）
-- `C3-02` · 中 · 物流 — 包裹自提柜城市柜网，多站点、快递出发前先预留格口、超时自动清退（Amazon Locker 扩展）。**考点**：并发预留一致性、缓存实时余量。（参考 examples/07）
-- `C3-03` · 易 · 健身 — 健身房器械/单车预约，某时段别让两个人抢到同一台（Peloton 门店）。**考点**：条件更新看影响行数防双占。
-- `C3-04` · 中 · 办公 — 共享办公热座与会议室预订，订一个工位/会议室不许重叠（WeWork）。**考点**：时间区间不重叠、并发抢占。
-- `C3-05` · 中 · 餐饮 — 小餐厅在线订位，桌位有限，占座后限时不来就释放（Resy / OpenTable）。**考点**：条件更新 + 超时释放。
-- `C3-06` · 中 · 出行 — 电动车充电桩车位预留，先到先占、占了限时不来就放开（ChargePoint）。**考点**：抢占 + TTL 释放 + 缓存余量。
-- `C3-07` · 中 · 演出 — 小剧场选座购票，座位有限，选座后 hold 一段时间再付款（限一个场馆规模）。**考点**：座位 hold、条件更新、超时回收。
+- `C1-01` · easy · food-delivery — recipe-collection app where users store recipes, ingredients, tags, and plan a week of meals (like Paprika). **Focus**: recipe-to-ingredient many-many, meal-plan-to-recipe many-many, junction carries the serving amount.
+- `C1-02` · easy · reading — personal bookshelf tracker recording read/reading/want-to-read books, authors, and lists (a trimmed Goodreads). **Focus**: book-to-author many-many, book-to-shelf many-many, where to put reading status.
+- `C1-03` · easy · fitness — gym membership and class catalog: members, membership tiers, class types, trainers (modeling only, no booking concurrency). **Focus**: member-to-class many-many, trainer-to-class 1-many, whether membership is its own entity.
+- `C1-04` · easy · job-hunt — job-application tracker recording companies, roles, applications, and interview stages (Teal / Huntr style). **Focus**: application-to-role 1-many, stage as a status field or its own entity.
+- `C1-05` · easy · life — home wine-cellar inventory recording each bottle's varietal, winery, region, and vintage (CellarTracker style). **Focus**: modeling classification dimensions, varietal/region as enum or entity.
+- `C1-06` · easy · pets — multi-pet health record tracking pets, vaccinations, checkups, and medications (many pets, one owner). **Focus**: owner-to-pet 1-many, pet-to-record 1-many, whether records share one abstraction.
 
 ---
 
-## C4 定时任务 + 通知扇出（中）
+## C2 Modeling + light algorithm (easy / medium)
 
-- `C4-01` · 中 · 生活 — 订阅管理，汇总用户所有订阅、续费前提醒、涨价预警（Rocket Money）。**考点**：定时扫描走索引、通知扇出、涨价异常检测。（参考 examples/10）
-- `C4-02` · 中 · SaaS — 免费试用到期前提醒并自动降级（Notion / Figma 试用）。**考点**：扫索引找临期、通知、幂等降级。
-- `C4-03` · 中 · 阅读 — 图书馆借阅到期提醒与逾期计费（Libby / 公共图书馆）。**考点**：定时扫描到期、通知、逾期累计计费。
-- `C4-04` · 中 · 医疗 — 处方续药提醒，按周期提醒、别重复提醒同一次（CVS / Walgreens）。**考点**：周期任务、通知去重幂等。
-- `C4-05` · 中 · 电商 — 礼品卡/积分过期清扫，临期先通知、到期批量失效（Starbucks Rewards）。**考点**：走索引批量过期、产生与发送解耦。
-- `C4-06` · 中 · 电商 — 保修/注册到期提醒（AppleCare 风格），扫临期设备批量通知。**考点**：定时扫描 + 通知扇出。
-- `C4-07` · 中 · 社交 — 生日/纪念日祝福自动发送，每天扫当天寿星批量发、当天只发一次。**考点**：定时扇出 + 每日幂等。
-
----
-
-## C5 存储分层 + 网络分发（中 / 难）
-
-- `C5-01` · 中 · 媒体 — 播客流媒体，海量音频存哪、多码率转码、CDN 分发、高写进度（Spotify Podcasts）。**考点**：对象存储分层、异步转码、CDN、进度 KV。（参考 examples/12）
-- `C5-02` · 难 · 媒体 — 照片备份服务，几亿张照片去重存储、国外用户快速看到、缩略图异步生成（Google Photos）。**考点**：哈希去重、冷热分层、CDN、异步缩略图。
-- `C5-03` · 中 · 生产力 — 屏幕录制分享，录完上传、转码、CDN 播放、生成缩略图（Loom）。**考点**：大文件上传、异步转码、CDN、签名链接。
-- `C5-04` · 难 · 教育 — 在线课程点播平台，长视频存储、自适应码率、CDN、断点续看（MasterClass / Coursera VOD）。**考点**：分层存储、ABR 转码、进度高写、CDN 回源。
-- `C5-05` · 中 · 生产力 — 大文件设计稿分享，导出的大资源上传、冷归档、临时签名下载链接（Dropbox / Figma export）。**考点**：对象存储、冷热分层、签名 URL、CDN。
-- `C5-06` · 中 · 娱乐 — 用户上传的 meme/GIF 图墙，热门内容 CDN、缩略图流水线（Giphy）。**考点**：对象存储 + 热点 CDN + 缩略图异步。
+- `C2-01` · easy · social — split expenses among friends: who paid, how to split, who owes whom, reduced to the fewest transfers (Splitwise). **Focus**: debt-graph simplification algorithm. (see examples/09)
+- `C2-02` · easy · gaming — single-elimination bracket generator: seed a set of players, generate matchups, advance winners (Challonge style). **Focus**: bracket-tree construction and advancement.
+- `C2-03` · easy · social — anonymous gift exchange (Secret Santa) pairing: who gives to whom, no self-assignment, honoring exclusions. **Focus**: constrained derangement matching.
+- `C2-04` · medium · sports — fantasy football league scoring: compute team scores from weekly player stats, rank the league (ESPN Fantasy). **Focus**: scoring aggregation + ranking.
+- `C2-05` · medium · life — potluck dish coordinator: let people claim what to bring, auto-balance categories so it isn't all desserts. **Focus**: category-balanced allocation.
+- `C2-06` · medium · mobility — road-trip carpool seat assignment: given drivers, seat counts, riders, and pickup/dropoff points, assign seats. **Focus**: constrained seat assignment.
 
 ---
 
-## C6 实时 + 地理（中 / 难）
+## C3 Resource allocation + concurrency (easy / medium)
 
-- `C6-01` · 难 · 出行 — 共享滑板车运营，车辆位置洪流、就近找车、扫码解锁、按时长计费（Lime / Bird）。**考点**：位置写读分离、地理查询、条件更新解锁。（参考 examples/13）
-- `C6-02` · 中 · 外卖 — 外卖骑手实时轨迹，骑手位置上报、用户看骑手在哪、算 ETA（DoorDash 地图）。**考点**：位置洪流、就近查询、ETA。
-- `C6-03` · 中 · 出行 — 附近充电桩/油价查找，按位置查最近的桩、显示实时可用（PlugShare / GasBuddy）。**考点**：地理索引就近查询、实时可用状态。
-- `C6-04` · 难 · 服务 — 道路救援调度，出事故定位、找最近的空闲拖车、派单（AAA）。**考点**：就近查询、可用性筛选、派单。
-- `C6-05` · 中 · 服务 — 上门遛狗/家政的就近匹配，实时看附近可接单的服务者并派给最近的（Rover / Wag）。**考点**：就近匹配、实时可用。
-- `C6-06` · 中 · 出行 — 实时公交到站追踪，车辆位置洪流、附近站点、到站预测（Transit app）。**考点**：位置洪流、就近站点、ETA 预测。
-
----
-
-## C7 集成 + 状态机（难）
-
-- `C7-01` · 难 · 客服 — 客服工单系统，多渠道进单、工单状态机、SLA 扫描、跨系统补偿（Zendesk）。**考点**：多渠道幂等接入、状态机、SLA 索引扫描、补偿。（参考 examples/14）
-- `C7-02` · 难 · 电商 — 订单履约编排，下单后串起库存、支付、发货，中途失败要补偿（Shopify 履约）。**考点**：saga 编排、状态机、跨系统补偿对账。
-- `C7-03` · 难 · 保险 — 理赔处理流水线，报案后走定损、审核、赔付多方，某步失败回滚（Lemonade / Geico）。**考点**：理赔状态机、多方集成、补偿。
-- `C7-04` · 难 · 金融 — 贷款申请审批流水线，多阶段状态机、外接征信、条件流转（Rocket Mortgage）。**考点**：多阶段状态机、外部系统集成、幂等。
-- `C7-05` · 难 · 生产力 — 多渠道预约与提醒集成，网页/邮件/短信进约，串 Zoom 和日历，防重复（Calendly）。**考点**：多渠道幂等接入、状态机、跨系统集成。
-- `C7-06` · 难 · 电商 — 退货 RMA 流程，发起退货串起退款、补库存、承运商取件，中途失败补偿（Amazon Returns）。**考点**：退货状态机、多系统集成、补偿对账。
+- `C3-01` · easy · logistics — single-site package pickup locker: courier deposits a package, recipient retrieves with a code, never double-book a slot (Amazon Locker). **Focus**: free-slot allocation, conditional update to prevent double-booking. (see examples/06)
+- `C3-02` · medium · logistics — city-wide pickup-locker network: many sites, reserve a slot before the courier departs, auto-release on timeout (Amazon Locker extended). **Focus**: concurrent-reservation consistency, cached live availability. (see examples/07)
+- `C3-03` · easy · fitness — gym equipment / bike booking: don't let two people grab the same machine in a time slot (Peloton studio). **Focus**: conditional update by affected rows to prevent double-booking.
+- `C3-04` · medium · office — coworking hot-desk and meeting-room booking: no overlapping bookings for a desk/room (WeWork). **Focus**: non-overlapping time intervals, concurrent grabs.
+- `C3-05` · medium · dining — small-restaurant online reservations: limited tables, hold a table and release it if the party is a no-show (Resy / OpenTable). **Focus**: conditional update + timeout release.
+- `C3-06` · medium · mobility — EV charging-stall reservation: first-come-first-served, release the stall if the driver doesn't show within a window (ChargePoint). **Focus**: grab + TTL release + cached availability.
+- `C3-07` · medium · events — small-theater seat selection and ticketing: limited seats, hold a chosen seat for a window before payment (single-venue scale). **Focus**: seat hold, conditional update, timeout reclaim.
 
 ---
 
-## C8 一致性 + 金融正确性（难）
+## C4 Scheduled jobs + notification fan-out (medium)
 
-- `C8-01` · 难 · 金融 — 先买后付分期，Decimal 金额、幂等扣款、和网关对账、严格分期状态机（Affirm / Klarna）。**考点**：金额精度、幂等、定权威对账、状态机。（参考 examples/15）
-- `C8-02` · 难 · 支付 — 数字钱包点对点转账，双分录账本、幂等转账、余额绝不算错（Venmo / Cash App）。**考点**：Decimal、双分录、幂等、无双花。
-- `C8-03` · 难 · 云服务 — 按量计费系统，累计用量、幂等出账、和用量事件对账（AWS 式 metered billing）。**考点**：用量聚合、幂等扣费、对账。
-- `C8-04` · 难 · 电商 — 礼品卡/店铺余额账本，充值与核销幂等、绝不超额消费（Amazon 礼品卡余额）。**考点**：余额账本、幂等核销、防双花。
-- `C8-05` · 难 · 金融 — 工资发放，定时批量出款、精确一次、和银行回单对账（Gusto）。**考点**：定时批处理、exactly-once、银行对账。
-- `C8-06` · 难 · 金融 — 券商下单结算（无高频），下单到成交到结算状态机、金额正确（Robinhood 精简版）。**考点**：订单-成交-结算状态机、金额一致性。
-
----
-
-## C9 网络 + 规模 / 扇出（难）
-
-- `C9-01` · 难 · 直播 — 赛事比分实时推送与弹幕，百万长连接、一个事件两级扇出、弹幕限流采样（ESPN + Twitch）。**考点**：两级扇出、长连 vs 轮询、限流采样、seq 补发。（参考 examples/16）
-- `C9-02` · 难 · 直播 — 直播拍卖实时出价广播，每次出价一瞬间广播给百万围观、低延迟（Whatnot / eBay Live）。**考点**：低延迟扇出、竞价一致性、限流。
-- `C9-03` · 难 · 电商 — 限量抢购/球鞋发售，瞬时百万并发下单、防超卖、排队削峰（Nike SNKRS / Supreme drop）。**考点**：抢占防超卖、排队、规模。
-- `C9-04` · 难 · 博彩 — 实时体育赔率推送，赔率变化推给百万用户、低延迟一致（DraftKings live）。**考点**：低延迟扇出、赔率一致、连接管理。
-- `C9-05` · 难 · 媒体 — 大选之夜实时计票看板，实时票数扇出给百万读者（AP / NYT needle）。**考点**：读放大、扇出、快照对齐。
-- `C9-06` · 难 · 直播 — 直播间聊天规模化，按主播分房、百万并发、限流采样扇出（Twitch chat）。**考点**：按频道分片、限流、采样扇出。
+- `C4-01` · medium · life — subscription manager: aggregate all subscriptions, remind before renewal, flag price hikes (Rocket Money). **Focus**: scheduled scan by index, notification fan-out, price-hike anomaly detection. (see examples/10)
+- `C4-02` · medium · productivity — remind before free trial expiry and auto-downgrade (Notion / Figma trial). **Focus**: scan the index for expiring trials, notify, idempotent downgrade.
+- `C4-03` · medium · reading — library loan due-date reminders and overdue fees (Libby / public library). **Focus**: scheduled due-date scan, notify, accruing overdue fees.
+- `C4-04` · medium · healthcare — prescription refill reminders on a cycle, without reminding twice for the same fill (CVS / Walgreens). **Focus**: cyclical jobs, idempotent notification dedup.
+- `C4-05` · medium · retail — gift-card / points expiry sweep: notify near expiry, batch-invalidate on expiry (Starbucks Rewards). **Focus**: index-driven batch expiry, produce/send decoupling.
+- `C4-06` · medium · retail — warranty / registration expiry reminders (AppleCare style): scan expiring devices and batch-notify. **Focus**: scheduled scan + notification fan-out.
+- `C4-07` · medium · social — automatic birthday / anniversary greetings: scan the day's honorees, batch-send, exactly once per day. **Focus**: scheduled fan-out + daily idempotency.
 
 ---
 
-## C10 最终一致 + 离线边缘（难）
+## C5 Storage tiering + content delivery (medium / hard)
 
-- `C10-01` · 难 · 物流 — 包裹自提柜开放平台，边缘柜机离线也能开、和后端最终一致、多方对账（Amazon Locker 平台化）。**考点**：离线校验、自包含签名取件码、定权威收敛。（参考 examples/08）
-- `C10-02` · 难 · 生产力 — 离线优先的笔记/任务同步，离线编辑、联网后合并冲突、定谁为权威（Notion / Todoist offline）。**考点**：离线编辑、冲突合并、定权威。
-- `C10-03` · 难 · 零售 — 门店 POS 断网也能收银，离线成交、联网后对账、幂等（Square Terminal）。**考点**：离线处理、重连对账、幂等。
-- `C10-04` · 难 · 出行 — 地铁闸机/公交卡离线校验，闸机断网也能刷卡进站、事后扣费对账（Clipper / 地铁闸机）。**考点**：自包含凭证离线校验、事后对账。
-- `C10-05` · 难 · 智能家居 — 智能门锁/酒店无钥匙进入，门锁离线也能凭签名开、日志事后同步（August / 酒店 BLE 钥匙）。**考点**：签名凭证离线校验、日志收敛。
+- `C5-01` · medium · media — podcast streaming: where to store massive audio, multi-bitrate transcode, CDN delivery, high-write progress (Spotify Podcasts). **Focus**: object-storage tiering, async transcode, CDN, progress KV. (see examples/12)
+- `C5-02` · hard · media — photo-backup service: dedup-store hundreds of millions of photos, fast global viewing, async thumbnail generation (Google Photos). **Focus**: hash dedup, hot/cold tiering, CDN, async thumbnails.
+- `C5-03` · medium · productivity — screen-recording sharing: upload after recording, transcode, CDN playback, generate thumbnails (Loom). **Focus**: large-file upload, async transcode, CDN, signed links.
+- `C5-04` · hard · education — on-demand course platform: long-video storage, adaptive bitrate, CDN, resume-from-where-you-left-off (MasterClass / Coursera VOD). **Focus**: tiered storage, ABR transcode, high-write progress, CDN origin.
+- `C5-05` · medium · productivity — large design-asset sharing: upload exported large assets, cold-archive, temporary signed download links (Dropbox / Figma export). **Focus**: object storage, hot/cold tiering, signed URLs, CDN.
+- `C5-06` · medium · entertainment — user-uploaded meme/GIF wall: CDN for popular content, thumbnail pipeline (Giphy). **Focus**: object storage + hot-content CDN + async thumbnails.
 
 ---
 
-## C11 地理调度 + 容量均衡（难）
+## C6 Real-time + geo (medium / hard)
 
-- `C11-01` · 难 · 物流 — 包裹自提柜开放平台，下单时就近推荐并预留合适格口、城市级容量均衡（Amazon Locker 平台化）。**考点**：地理调度、容量均衡、削峰。（参考 examples/08）
-- `C11-02` · 难 · 外卖 — 云厨房订单路由，把订单分给最近且有产能的厨房、忙时削峰（CloudKitchens）。**考点**：地理 + 产能调度、负载均衡。
-- `C11-03` · 难 · 电商 — 仓库履约中心分单，把订单路由到有货且有产能的 FC、均衡各仓负载（Amazon FC）。**考点**：就近 + 库存 + 产能调度、均衡。
-- `C11-04` · 难 · 出行 — 共享单车调度再平衡，预测站点空满、调度卡车搬运、容量约束（Citi Bike）。**考点**：容量预测、调度、均衡。
-- `C11-05` · 难 · 出行 — 充电网络跨站负载均衡，把司机引导到不那么忙的桩、削峰（EVgo / Electrify America）。**考点**：容量均衡、地理引导、削峰。
+- `C6-01` · hard · mobility — shared-scooter operations: vehicle-location firehose, find-nearby, scan-to-unlock, bill by duration (Lime / Bird). **Focus**: split location write/read, geo query, conditional-update unlock. (see examples/13)
+- `C6-02` · medium · food-delivery — real-time courier tracking: courier reports location, user sees where the courier is, compute ETA (DoorDash map). **Focus**: location firehose, nearby query, ETA.
+- `C6-03` · medium · mobility — nearby charger / gas-price finder: find the closest station by location, show live availability (PlugShare / GasBuddy). **Focus**: geo-index nearby query, live availability status.
+- `C6-04` · hard · services — roadside-assistance dispatch: locate the incident, find the nearest free tow truck, dispatch (AAA). **Focus**: nearby query, availability filtering, dispatch.
+- `C6-05` · medium · services — on-demand dog-walking / home-services nearby matching: see nearby available providers in real time and assign the closest (Rover / Wag). **Focus**: nearby matching, live availability.
+- `C6-06` · medium · transit — real-time bus arrival tracking: vehicle-location firehose, nearby stops, arrival prediction (Transit app). **Focus**: location firehose, nearby stops, ETA prediction.
+
+---
+
+## C7 Integration + state machine (hard)
+
+- `C7-01` · hard · support — customer-support ticketing: multi-channel intake, ticket state machine, SLA scan, cross-system compensation (Zendesk). **Focus**: multi-channel idempotent intake, state machine, SLA index scan, compensation. (see examples/14)
+- `C7-02` · hard · retail — order-fulfillment orchestration: after checkout, chain inventory, payment, shipping, compensating on mid-flow failure (Shopify fulfillment). **Focus**: saga orchestration, state machine, cross-system compensation reconciliation.
+- `C7-03` · hard · insurance — claims-processing pipeline: after a report, run appraisal, review, and payout across parties, rolling back on a failed step (Lemonade / Geico). **Focus**: claims state machine, multi-party integration, compensation.
+- `C7-04` · hard · fintech — loan-application approval pipeline: multi-stage state machine, external credit check, conditional transitions (Rocket Mortgage). **Focus**: multi-stage state machine, external-system integration, idempotency.
+- `C7-05` · hard · productivity — multi-channel scheduling and reminder integration: web/email/SMS intake, chaining Zoom and calendar, dedup (Calendly). **Focus**: multi-channel idempotent intake, state machine, cross-system integration.
+- `C7-06` · hard · retail — return (RMA) flow: initiate a return chaining refund, restock, and carrier pickup, compensating on mid-flow failure (Amazon Returns). **Focus**: return state machine, multi-system integration, compensation reconciliation.
+
+---
+
+## C8 Consistency + financial correctness (hard)
+
+- `C8-01` · hard · fintech — buy-now-pay-later installments: Decimal amounts, idempotent charge, gateway reconciliation, strict installment state machine (Affirm / Klarna). **Focus**: amount precision, idempotency, define-the-authority reconciliation, state machine. (see examples/15)
+- `C8-02` · hard · payments — digital-wallet peer-to-peer transfer: double-entry ledger, idempotent transfer, balances never wrong (Venmo / Cash App). **Focus**: Decimal, double-entry, idempotency, no double-spend.
+- `C8-03` · hard · cloud — usage-based billing: accumulate usage, idempotent invoicing, reconcile against usage events (AWS-style metered billing). **Focus**: usage aggregation, idempotent charge, reconciliation.
+- `C8-04` · hard · retail — gift-card / store-balance ledger: idempotent top-up and redemption, never overspend (Amazon gift-card balance). **Focus**: balance ledger, idempotent redemption, no double-spend.
+- `C8-05` · hard · fintech — payroll disbursement: scheduled batch payout, exactly-once, reconcile against bank statements (Gusto). **Focus**: scheduled batch, exactly-once, bank reconciliation.
+- `C8-06` · hard · fintech — brokerage order settlement (no HFT): order-to-fill-to-settlement state machine, correct amounts (a trimmed Robinhood). **Focus**: order-fill-settlement state machine, amount consistency.
+
+---
+
+## C9 Network + scale / fan-out (hard)
+
+- `C9-01` · hard · live — live scores and live-comment push: millions of long connections, one event two-level fan-out, comment rate-limit + sampling (ESPN + Twitch). **Focus**: two-level fan-out, long-conn vs polling, rate-limit sampling, seq backfill. (see examples/16)
+- `C9-02` · hard · live — live-auction bid broadcast: each bid instantly broadcast to millions of watchers, low latency (Whatnot / eBay Live). **Focus**: low-latency fan-out, bid consistency, rate-limiting.
+- `C9-03` · hard · retail — limited-drop / sneaker release: instantaneous millions of concurrent orders, prevent oversell, queue to shed load (Nike SNKRS / Supreme drop). **Focus**: grab-without-oversell, queueing, scale.
+- `C9-04` · hard · betting — real-time sports-odds push: odds changes pushed to millions with low latency and consistency (DraftKings live). **Focus**: low-latency fan-out, odds consistency, connection management.
+- `C9-05` · hard · media — election-night live vote-count dashboard: real-time counts fanned out to millions of readers (AP / NYT needle). **Focus**: read amplification, fan-out, snapshot alignment.
+- `C9-06` · hard · live — livestream chat at scale: room per streamer, millions concurrent, rate-limited sampling fan-out (Twitch chat). **Focus**: shard per channel, rate-limiting, sampled fan-out.
+
+---
+
+## C10 Eventual consistency + offline edge (hard)
+
+- `C10-01` · hard · logistics — pickup-locker open platform: edge lockers open even offline, eventual consistency with the backend, multi-party reconciliation (Amazon Locker as a platform). **Focus**: offline validation, self-contained signed pickup code, define-the-authority convergence. (see examples/08)
+- `C10-02` · hard · productivity — offline-first note / task sync: edit offline, merge conflicts after reconnecting, define who's authoritative (Notion / Todoist offline). **Focus**: offline editing, conflict merge, define-the-authority.
+- `C10-03` · hard · retail — store POS keeps ringing sales when the network is down: offline transactions, reconcile after reconnect, idempotency (Square Terminal). **Focus**: offline processing, reconnect reconciliation, idempotency.
+- `C10-04` · hard · transit — subway-gate / transit-card offline validation: tap in even when the gate is offline, charge and reconcile afterward (Clipper / subway gates). **Focus**: self-contained credential offline validation, after-the-fact reconciliation.
+- `C10-05` · hard · smart-home — smart-lock / hotel keyless entry: the lock opens on a signed credential even offline, logs sync afterward (August / hotel BLE key). **Focus**: signed-credential offline validation, log convergence.
+
+---
+
+## C11 Geo-scheduling + capacity balancing (hard)
+
+- `C11-01` · hard · logistics — pickup-locker open platform: at order time, recommend-and-reserve a nearby suitable slot, city-wide capacity balancing (Amazon Locker as a platform). **Focus**: geo-scheduling, capacity balancing, load shedding. (see examples/08)
+- `C11-02` · hard · food-delivery — cloud-kitchen order routing: assign orders to the nearest kitchen with capacity, shed load at peak (CloudKitchens). **Focus**: geo + capacity scheduling, load distribution.
+- `C11-03` · hard · retail — fulfillment-center order splitting: route orders to an FC that has stock and capacity, balance load across warehouses (Amazon FC). **Focus**: nearby + inventory + capacity scheduling, balancing.
+- `C11-04` · hard · mobility — bike-share rebalancing: predict empty/full stations, dispatch trucks to move bikes, capacity constraints (Citi Bike). **Focus**: capacity prediction, dispatch, balancing.
+- `C11-05` · hard · mobility — charging-network cross-station load balancing: steer drivers to less-busy stations, shed load (EVgo / Electrify America). **Focus**: capacity balancing, geo steering, load shedding.

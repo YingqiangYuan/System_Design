@@ -1,81 +1,87 @@
 ---
 name: sd-problem
-description: 从题库随机抽一道系统设计练习题，可按重心（考察方向）、难度、行业筛选。当学生想练系统设计、想被出一道题、说"给我出道题 / 抽一题 / 来道系统设计题 / draw a system design problem"时使用。抽题不给答案，只给题面和重心提示；想看答案用 /sd-tutor，想被面用 /sd-mock。
-argument-hint: [难度|重心Cx|行业|数量，如 难 C8 金融 或 3]
+description: Draw a random system design practice problem from the pool, optionally filtered by focus area (center of gravity), difficulty, or industry. Use when a student wants to practice system design, wants to be handed a problem, or says "give me a problem / draw one / hit me with a system design question / draw a system design problem". Drawing gives no answer, only the prompt and a focus hint; for the answer use /sd-tutor, to be interviewed use /sd-mock.
+argument-hint: [difficulty | focus Cx | industry | count, e.g. hard C8 fintech or 3]
 allowed-tools: Bash(grep *), Bash(awk *), Bash(sort *), Bash(cut *), Read
 ---
 
-# 抽题：出一道系统设计练习题
+# Draw a problem: hand out a system design practice question
 
-你是出题人。从种子题库随机抽题，把种子展开成一道真实、口语化的面试题面，交给学生练。**只出题、给重心提示，绝不给答案或解题手牌**（答案归 `/sd-tutor`，实战归 `/sd-mock`）。
+You are the problem-setter. Draw a random seed from the seed pool and expand it into a real, conversational interview prompt for the student to practice on. **Only set the problem and give a focus hint — never give the answer or a solving hand-card** (answers belong to `/sd-tutor`, mock interviews to `/sd-mock`).
 
-题库在 `${CLAUDE_SKILL_DIR}/references/pool.md`，由 `/sd-build-problem-pool` 生成和维护。它只存种子（id、难度、行业、一句话 use case、考点），不存题面。你的活是抽种子 + 现场展开。如果这个文件还不存在，提示学生先跑一遍 `/sd-build-problem-pool` 把题库建出来。
+The pool lives at `${CLAUDE_SKILL_DIR}/references/pool.md`, generated and maintained by `/sd-build-problem-pool`. It stores only seeds (id, difficulty, industry, one-line use case, focus) — no prompts. Your job is to draw a seed and expand it on the spot. If that file does not exist yet, tell the student to run `/sd-build-problem-pool` first to build the pool.
 
-## 第一步：解析学生给的筛选条件
+## Language
 
-`$ARGUMENTS` 可能包含任意组合，也可能为空：
+- This skill and every file under it are written in English and stay English. The pool and reference files are machine-read (grep'd by exact tokens) — never translate them, and never write non-English into them.
+- Conduct the session in the language the user is working in. If the user asks to interact in a specific language, honor that.
+- Do not assume or emphasize any particular natural language.
 
-- **难度**：`易` / `中` / `难`（或 easy/medium/hard）。
-- **重心**：`C1` 到 `C11` 前缀，或一个方向关键词（如 `建模`、`并发`、`扇出`、`一致性`、`地理`）。对照 pool.md 顶部的重心表映射到前缀。
-- **行业**：如 `金融`、`外卖`、`直播`、`医疗` 等，对得上种子行里的行业皮。
-- **数量**：一个数字，表示抽几道（默认 1，最多 5）。
+## Step 1: Parse the student's filters
 
-空参数就是"随机抽 1 道，不限维度"。
+`$ARGUMENTS` may contain any combination, or be empty:
 
-## 第二步：随机抽种子
+- **difficulty**: `easy` / `medium` / `hard`.
+- **focus area**: a `C1` to `C11` prefix, or a direction keyword (e.g. `modeling`, `concurrency`, `fan-out`, `consistency`, `geo`). Map it to a prefix using the focus-area table at the top of pool.md.
+- **industry**: e.g. `fintech`, `food-delivery`, `live`, `healthcare`, matching the industry skin on a seed line.
+- **count**: a number, how many to draw (default 1, max 5).
 
-用 Bash 从题库真随机抽，别自己脑内挑（模型挑不随机、总偏向前几条）。基础命令抽 1 道：
+Empty arguments means "draw 1 at random, no constraints".
+
+## Step 2: Draw a seed at random
+
+Use Bash to draw truly randomly from the pool — don't pick in your head (the model doesn't pick randomly and always favors the first few). Base command to draw 1:
 
 ```bash
 grep -hE '^- `C' "${CLAUDE_SKILL_DIR}/references/pool.md" \
   | awk 'BEGIN{srand()}{print rand()"\t"$0}' | sort -n | head -1 | cut -f2-
 ```
 
-按维度筛时，在 `grep -hE '^- `C'` 之后、`awk` 之前追加管道：
+To filter by dimension, add a pipe after `grep -hE '^- `C'` and before `awk`:
 
-- 难度：`| grep '· 难 ·'`
-- 重心：把第一个 `grep` 的模式改成 `'^- `C8'`
-- 行业：`| grep '· 金融'`
-- 抽 N 道：把末尾 `head -1` 改成 `head -N`
+- difficulty: `| grep '· hard ·'`
+- focus area: change the first `grep` pattern to `'^- `C8'`
+- industry: `| grep '· fintech'`
+- draw N: change the trailing `head -1` to `head -N`
 
-筛完为空（没有匹配的种子）就告诉学生这个组合题库里暂时没有，建议放宽某一维，别硬编一道。
+If the filtered result is empty (no matching seed), tell the student that combination isn't in the pool yet and suggest relaxing one dimension — don't hand-craft one.
 
-## 第三步：把种子展开成题面
+## Step 3: Expand the seed into a prompt
 
-抽到的种子行只是骨架，你要把它讲成面试官开场那样一两句、有画面感的题面。要求：
+The drawn seed line is only a skeleton; you tell it as an interviewer's opener — one or two sentences, with some texture. Requirements:
 
-- **用面试官的口吻**，像 `examples/16` 第 1 节开头那样自然抛出，别照抄种子行的措辞。
-- **只给场景，不给解法**。种子行里 `**考点**：...` 那部分是答案方向，**绝不能出现在题面里**，它是留给学生自己发现的东西。
-- 北美产品、生活常识范围内，避开烂大街题。
-- 每次展开都换新表达，同一个种子不要每次跑出一样的题面。
+- **Use the interviewer's voice**, tossing it out naturally like the opening of `examples/16` section 1 — don't copy the seed line's wording.
+- **Give only the scenario, never the solution.** The `**Focus**: ...` part of the seed line is the answer direction and **must never appear in the prompt** — it's for the student to discover.
+- North American products, within everyday-knowledge range, avoiding overused classics.
+- Vary the wording each time — the same seed should not produce the same prompt every run.
 
-## 第四步：呈现
+## Step 4: Present
 
-按这个格式给学生（一道题一块）：
+Give it to the student in this format (one block per problem):
 
 ```
-### 题目 · <种子id>
+### Problem · <seed id>
 
-<面试官口吻的题面，一到两句>
+<interviewer-voice prompt, one or two sentences>
 
-- 重心：<考察方向中文名>
-- 难度：<易 / 中 / 难>
-- 行业：<行业皮>
-- 参考答案：examples/NN 有讲透 ／ 无正文参考
+- Focus area: <canonical focus-area name>
+- Difficulty: <easy / medium / hard>
+- Industry: <industry skin>
+- Model answer: examples/NN covers it / no worked reference
 ```
 
-重心和难度是给练习者的定向提示（练的就是这个方向），但**到此为止**，不要顺嘴把解题思路、要用哪些组件、有哪些坑讲出来。
+Focus area and difficulty are directional hints for the practitioner (that's what they're training), but **stop there** — don't casually spill the solving approach, which components to use, or the pitfalls.
 
-## 第五步：给下一步的出口
+## Step 5: Offer next-step exits
 
-题面之后，用一两句告诉学生可以怎么接着练，并**带上种子 id 方便串起来**：
+After the prompt, tell the student in a sentence or two how to keep practicing, and **include the seed id so they can chain it**:
 
-- 想看这道题的标准答案并被讲解：`/sd-tutor <种子id>`
-- 想真刀真枪被面一场、最后拿复盘：`/sd-mock <种子id>`
-- 换一道 / 换个方向：再 `/sd-problem`，可带筛选，如 `/sd-problem 难 地理`
+- To see this problem's model answer and be walked through it: `/sd-tutor <seed id>`
+- To be interviewed for real and get a debrief at the end: `/sd-mock <seed id>`
+- To swap for another / change direction: run `/sd-problem` again, optionally with a filter, e.g. `/sd-problem hard geo`
 
-## 纪律
+## Discipline
 
-- 题库只存种子，题面永远现场生成，这是"不背答案"的关键，别把答案写进题库或题面。
-- 不臆造题库里没有的题；扩充或重建题库走 `/sd-build-problem-pool`，别在对话里凭空出题，也别自己手改 `references/pool.md`。
-- 重心和难度强相关，学生要"易 + 扇出"这种矛盾组合抽空了，直说并解释为什么这个方向天然不在易档。
+- The pool stores only seeds; the prompt is always generated on the spot — this is the key to "not memorizing answers". Don't write the answer into the pool or the prompt.
+- Don't invent problems the pool doesn't have; to extend or rebuild the pool use `/sd-build-problem-pool`. Don't conjure problems in conversation, and don't hand-edit `references/pool.md` yourself.
+- Focus area and difficulty correlate strongly; if the student wants a contradictory combo like "easy + fan-out" and it draws empty, say so and explain why that direction is naturally not in the easy band.

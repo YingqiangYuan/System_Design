@@ -1,157 +1,155 @@
-# 初级系统设计案例教程写作标准
+# Writing standard for junior system-design case tutorials
 
-> 这份文档定义"初级 system design"案例教程该怎么写，是写这一类教程时的权威参考。它是自包含的：不依赖其它篇章就能照着写。它也是通用的：规则本身适用于任何一道题，文中反复拿 `examples/06` 到 `examples/10` 那五篇当范例，只是为了让规则有据可循，绝不意味着规则只对那几道题成立。写一道新的初级 system design 案例前，先通读这份标准，再动笔。
-
----
-
-## 1. 这类教程写什么，给谁看
-
-"初级 system design"指的是重心落在**数据建模、API、基本业务流程**上的系统设计题，系统层面（大规模计算、分布式存储、网络分发、跨系统集成）相对简单。它对应 0 到 2 年经验的候选人在面试里最该拿稳的东西。
-
-一篇这类教程，就是**用一道具体的题，带读者把一套解题框架从头走一遍，并且每一步都落到能执行的产出上**，而不是停在嘴上空谈。读者读完，不仅知道这道题的答案，更重要的是把那套"拿到任何题都能走"的动作练了一遍。
-
-这套解题框架有七步，是全系列的主线（本系列第 05 篇有完整阐述，这里列出以便自包含）：
-
-1. **澄清与定界** — 把模糊的题问清楚、划定范围。
-2. **建数据模型** — 找出实体、属性、关系。
-3. **长出 API** — 把模型上的动作设计成接口。
-4. **串核心流程** — 把接口按业务顺序连起来。
-5. **挂上需求** — 功能与非功能需求一起细化。
-6. **选建筑块** — 给每个需求挑组件。
-7. **画架构** — 拼成完整架构，标出深挖点。
-
-两条贯穿始终的信念：**数据模型先行，架构最后**；**功能需求和非功能需求一起想**。每一篇都在印证这两条。
+> This document defines how a "junior system design" case tutorial should be written; it is the authoritative reference when writing one. It is self-contained: you can follow it without depending on any other chapter. It is also general: the rules themselves apply to any problem. The text repeatedly cites the five worked examples `examples/06` through `examples/10` only so the rules have concrete grounding; that never means the rules hold only for those problems. Before writing a new junior system-design case, read this standard end to end, then start writing.
 
 ---
 
-## 2. 通用原则
+## 1. What this kind of tutorial covers, and who it is for
 
-**每一节都由三样东西交织而成：旁白、模拟对话、产出物。** 系统设计面试的本质是"聊出来的"，白板上的结论都是面试官追问、候选人应答一句一句谈出来的。教程要还原这场对话，不能直接抛结论。三样东西各司其职：
+"Junior system design" means system-design problems whose center of gravity falls on **data modeling, API, and basic business flows**, where the system-level concerns (large-scale computation, distributed storage, network delivery, cross-system integration) are relatively simple. It corresponds to what a candidate with zero to two years of experience should most reliably nail in an interview.
 
-- **旁白**：教程作者的教学解说，普通正文段落，没有角色前缀。它在每节开头铺垫这一步要干什么，在对话之间点破关键决策为什么这么做、好在哪，在节末小结。旁白是"教"的部分，承担所有讲解。
-- **模拟对话**：还原面试现场的一问一答，两个角色，一律用 markdown 引用块呈现，格式固定为角色名加冒号、空一行、再跟引用块：
+One such tutorial is **a single concrete problem used to walk the reader through a full problem-solving framework from start to finish, with every step landing on an executable artifact** rather than stopping at hand-waving. When the reader finishes, they not only know the answer to this problem; more importantly, they have practiced the set of moves that "works on any problem you get handed."
 
-  面试官：
+This problem-solving framework has seven steps; it is the through-line of the whole series (chapter 05 of this series lays it out in full; it is listed here for self-containment):
 
-  > 面试官的提问、追问，或抛出的约束和反馈。面试官只负责问和给反馈，不讲课、不替候选人解释。
+1. **Clarify and scope** — ask the vague problem into clarity, and fix the boundaries.
+2. **Build the data model** — find the entities, attributes, and relationships.
+3. **Grow the API** — design the operations on the model into interfaces.
+4. **Wire the core flows** — connect the interfaces in business order.
+5. **Hang the requirements** — refine functional and non-functional requirements together.
+6. **Pick the building blocks** — choose a component for each requirement.
+7. **Draw the architecture** — assemble the full architecture and mark the deep-dive points.
 
-  学生：
-
-  > 候选人的回答、边想边说的思路、给出的方案取舍。
-
-- **产出物**：候选人在"编辑器和白板"上写下的东西，即 pydantic 代码 stub、数据模型伪代码、字段说明表、mermaid 图。它们穿插在对话中间，是对话落到实处的沉淀。有时只有白板没有编辑器，那就在白板上写伪代码和数据模型、画图。
-
-三者的分工是：**旁白教读者，对话还原面试，产出物是对话的沉淀**。七节从头到尾都用这个格式，尤其别在后面几节（需求、选型、架构）图省事直接写结论段落，那几步在真实面试里同样是面试官追问、候选人应答聊出来的，必须照样用对话推进，讲解归旁白。别让任何一样缺席，也别让对话喧宾夺主到淹没产出物。
-
-**中文为创作源。** 英文版留待统一翻译阶段产出，写作阶段只写中文 `README-cn.md`。
-
-**例子一律用北美互联网产品**（如 DoorDash、Twitter/X、Amazon、Splitwise、Google Photos），不用地域性很强的产品，因为系列最终面向英文读者翻译。业务故事要在生活常识范围内、读者有直觉，同时避开烂大街的标准面试题。
-
-**遵守项目的 markdown 写作规范**：H1 唯一且不含破折号引号方括号；H2 用 `## N. 标题` 编号、之间用 `---` 分隔；正文不用破折号作断句；代码块标语言；用表格和 mermaid 承载结构化信息。
+Two beliefs run through the whole thing: **data model first, architecture last**; and **think about functional and non-functional requirements together**. Every tutorial keeps proving these two.
 
 ---
 
-## 3. 固定的八节结构
+## 2. General principles
 
-每篇固定为下面八个 H2，一一对应七步框架加一个小结。递进系列（同一个 use case 分几篇逐级加难度，如 `examples/06` 到 `08`）额外要求：在第 1 节显式交代"这一版相对上一版新增了哪些边界条件"，并且**只在旧版基础上增补、绝不推翻**。
+**Every section is woven from three things: narration, simulated dialogue, and artifacts.** A system-design interview is, in essence, "talked out"; the conclusions on the whiteboard are all negotiated one line at a time through the interviewer probing and the candidate answering. The tutorial must reconstruct that conversation; it cannot just dump conclusions. The three things each have a job:
 
-### 第 1 节，澄清与定界
+- **Narration**: the tutorial author's teaching commentary, ordinary body paragraphs with no role prefix. At the start of each section it sets up what this step is for; between exchanges of dialogue it points out why a key decision was made this way and what is good about it; at the end of the section it wraps up. Narration is the "teaching" part; it carries all the explanation.
+- **Simulated dialogue**: a reconstruction of the interview back-and-forth, two roles, always rendered as markdown blockquotes, with a fixed format of role name plus colon, a blank line, then the blockquote:
 
-对话形式。产出是三样东西：一份钉死的范围、一组写下来的假设、一到两条关键约束。好的澄清问题都指向一句话："这个答案会改变我的设计吗。" 会的才问。范围要显式收敛（明说什么做、什么不做），因为面试里一半分歧来自双方对范围的默认理解不一致。
+  Interviewer:
 
-### 第 2 节，建数据模型
+  > The interviewer's question, follow-up, or a constraint or piece of feedback they throw out. The interviewer only asks and gives feedback; they do not lecture and do not explain on the candidate's behalf.
 
-对话找出实体、判断关系，给出一张 mermaid ER 图。
+  Candidate:
 
-**硬性要求：每个实体的每个字段都要有一句话说明。** 用表格呈现，三列：字段、类型、一句话含义。一个字段都不能只写名字不写含义。这一节还是讲清楚领域铁律的地方（例如涉及钱就用 `Decimal` 不用 float）。
+  > The candidate's answer, their thinking-out-loud, the trade-offs they choose.
 
-### 第 3 节，从模型长出 API（底层原子操作）
+- **Artifacts**: the things the candidate writes down "in the editor and on the whiteboard," i.e. pydantic code stubs, data-model pseudocode, field-description tables, mermaid diagrams. They are interleaved into the dialogue and are the concrete sediment of what the conversation produced. Sometimes there is only a whiteboard and no editor; then write pseudocode and the data model and draw diagrams on the whiteboard.
 
-这一节写**底层函数**：对模型的简单操作封装，CRUD 级别，各自只做一件原子的事，不编排业务。规范：
+The division of labor is: **narration teaches the reader, dialogue reconstructs the interview, artifacts are the sediment of the dialogue.** All seven sections use this format from start to finish. In particular, do not cut corners in the later sections (requirements, selection, architecture) by writing conclusion paragraphs directly; in a real interview those steps are equally talked out through the interviewer probing and the candidate answering, so they must be driven by dialogue the same way, with the explanation kept in the narration. Do not let any of the three be absent, and do not let the dialogue crowd out the artifacts.
 
-- 每个接口写成一个 Python 函数 stub。
-- 输入和输出**全部用 pydantic `BaseModel` 定义**，不用裸参数、不用裸字典。
-- 函数体**不写实现**，只用 `# step 1: 描述`、`# step 2: 描述` 的注释把内部逻辑讲清楚。
-- 实体对应的 model、枚举等共享结构，在这一节开头统一定义一次，后面复用。
+**Examples must use North American internet products** (e.g. DoorDash, Twitter/X, Amazon, Splitwise, Google Photos), not strongly region-specific products, because the series is ultimately translated for English-language readers. The business story should sit within common-sense knowledge the reader has intuition for, while avoiding the overused standard interview problems.
 
-### 第 4 节，串起核心流程（业务级动作）
-
-这一节写**业务函数**：用户真正发起的动作。形式和第 3 节一样（pydantic 输入输出加 comment 步骤），但有一条本质区别：**业务函数体是对第 3 节底层函数的排列组合**，注释里要点明每一步调用哪个底层函数，以及哪几步必须在同一个事务里。配一张关键业务流程的 mermaid 时序图。
-
-读者读完这两节，应该能清楚看到两层分工：底层管"怎么改一条数据"，业务管"一件事分几步、按什么顺序、哪几步一个事务"。
-
-### 第 5 节，挂上需求
-
-**纯文字，不写代码。** 把功能与非功能需求逐条过一遍，并且每一条都说明**它是靠第 4 节里哪个业务函数、哪一步来实现或保证的**。这一节的作用是把需求和前面的实现对上账，证明设计真的接得住需求。
-
-这里有一条纪律：**不要把其实没解决的问题说成已解决**。如果某个问题留到了第 7 节的深挖点，这一节就不能声称它已经被兜住，两处必须口径一致。
-
-### 第 6 节，为每个需求选建筑块
-
-逐个建筑块给出三件事，缺一不可：
-
-- **选什么。**
-- **为什么选它。**
-- **为什么不选其他几个常见的同类替代品。** 必须点名落选的替代品并给出淘汰理由。
-
-还要敢于说"这里不需要什么"。认清一道题的性质、明确不加缓存 / 不拆微服务 / 不上队列，和说清楚要加什么一样，都是选型判断。小问题就该配小架构。
-
-### 第 7 节，画出架构，标出深挖点
-
-一张 mermaid 架构图，加**展开的**文字说明：每个组件的职责、一次典型请求怎么在组件间流动、为什么这么摆。这一节不能偏短。最后主动标出三到四个深挖点，作为"我知道这里水有多深"的信号。
-
-### 第 8 节，小结
-
-收束本篇。递进系列在这里承接下一篇，说明下一版会拿掉哪个假设、难度往哪走。
+**Follow the project's markdown writing conventions**: a single H1 with no dashes, quotes, or brackets; H2 numbered as `## N. Title` and separated by `---`; body text does not use dashes as clause breaks; code blocks are language-tagged; use tables and mermaid to carry structured information.
 
 ---
 
-## 4. 代码规范
+## 3. The fixed eight-section structure
 
-- **两层函数**：第 3 节底层原子操作，第 4 节业务编排，业务函数只通过调用底层函数来干活，不直接碰存储。
-- **输入输出一律用 pydantic model**，命名清晰成对，如 `XxxRequest` 与 `XxxResult`。
-- **函数体只有注释步骤，不写真实现。** 重点是把"分几步、每步做什么、调用谁、哪几步一个事务"讲清楚，让读者看注释就懂逻辑。
-- **事务边界要在注释里点明**，例如"step 2 和 step 3 放在同一个事务里，避免半截状态"。
-- 处理好边界情形：首次没有历史记录、列表为空、并发竞态等，注释里要交代 base case，不能默认理想路径。
+Each tutorial is fixed to the eight H2 sections below, mapping one-to-one to the seven-step framework plus a wrap-up. A progressive series (the same use case split across several chapters that add difficulty step by step, e.g. `examples/06` through `08`) has an extra requirement: section 1 must explicitly state "which new boundary conditions this version adds relative to the previous one," and it must **only add on top of the old version, never overturn it**.
+
+### Section 1, Clarify and scope
+
+Dialogue form. The output is three things: a nailed-down scope, a set of written-down assumptions, and one or two key constraints. A good clarifying question always points at one sentence: "will the answer to this change my design?" Ask only the ones that would. Scope must converge explicitly (say what is in and what is out), because half the disagreements in an interview come from the two sides defaulting to different understandings of scope.
+
+### Section 2, Build the data model
+
+Dialogue to find the entities, judge the relationships, and produce a mermaid ER diagram.
+
+**Hard requirement: every field of every entity gets a one-sentence description.** Present it as a table with three columns: field, type, one-sentence meaning. Not a single field may be written with just its name and no meaning. This section is also where you make the domain's iron laws clear (for example, when money is involved use `Decimal`, not float).
+
+### Section 3, Grow the API from the model (low-level atomic operations)
+
+This section writes the **low-level functions**: simple-operation wrappers over the model, CRUD-level, each doing exactly one atomic thing, not orchestrating business. Rules:
+
+- Each interface is written as a Python function stub.
+- Inputs and outputs are **all defined with pydantic `BaseModel`**; no bare parameters, no bare dicts.
+- The function body **carries no implementation**; it only uses `# step 1: describe`, `# step 2: describe` comments to make the internal logic clear.
+- Shared structures such as the models corresponding to entities, enums, etc. are defined once at the top of this section and reused later.
+
+### Section 4, Wire the core flows (business-level operations)
+
+This section writes the **business functions**: the actions a user actually initiates. The form is the same as section 3 (pydantic inputs and outputs plus commented steps), but with one essential difference: **the business-function body is an arrangement and composition of the low-level functions from section 3**; the comments must point out which low-level function each step calls, and which of those steps must sit inside the same transaction. Pair it with a mermaid sequence diagram of the key business flow.
+
+After reading these two sections, the reader should clearly see the two-layer division of labor: the low-level layer manages "how to change one row of data," and the business layer manages "how many steps one action takes, in what order, and which steps form one transaction."
+
+### Section 5, Hang the requirements
+
+**Pure prose, no code.** Go through the functional and non-functional requirements one by one, and for each one state **which business function from section 4, and which step of it, implements or guarantees it.** The purpose of this section is to reconcile the requirements against the earlier implementation, proving the design really can catch the requirements.
+
+There is one piece of discipline here: **do not describe a problem that is not actually solved as solved.** If some problem was deferred to a deep-dive point in section 7, this section must not claim it is already handled; the two places must be consistent.
+
+### Section 6, Pick a building block for each requirement
+
+For each building block give three things, none optional:
+
+- **What to pick.**
+- **Why pick it.**
+- **Why not the other common alternatives of the same kind.** You must name the rejected alternatives and give the reason each was eliminated.
+
+Also dare to say "what is not needed here." Recognizing the nature of a problem and explicitly deciding not to add a cache / not to split into microservices / not to bring in a queue is just as much a selection judgment as spelling out what to add. A small problem deserves a small architecture.
+
+### Section 7, Draw the architecture, mark the deep-dive points
+
+One mermaid architecture diagram, plus an **expanded** prose explanation: each component's responsibility, how a typical request flows between the components, and why it is laid out this way. This section must not be short. At the end, proactively mark three to four deep-dive points as a signal of "I know how deep the water gets here."
+
+### Section 8, Wrap-up
+
+Close out this tutorial. A progressive series picks up the next chapter here, stating which assumption the next version will drop and which way the difficulty moves.
 
 ---
 
-## 5. 递进系列的写法
+## 4. Code conventions
 
-同一个 use case 分几篇逐级加难度（`examples/06` 到 `08` 是范例：单站点到城市网络到开放平台）时，额外守三条：
-
-- **use case 不变，只加边界。** 每一篇的业务本质是同一件事，难度靠增加边界条件（多实例、并发、规模、离线、多方）叠上去，不是换题。
-- **只增补，不推翻。** 新一篇复用旧篇的实体、底层函数、两层结构，在上面加新实体和新函数。第 1 节要显式列出这一版新增了哪些边界。
-- **复用旧函数但用法变了，必须重新定义签名。** 这是最容易出错的地方：如果沿用上一篇某个函数，但这一版对它的调用已经超出原签名（多了参数、返回值从单个变列表），就要在本篇第 3 节显式重定义它，并点明它属于"改了签名"的一类，不能默认读者会脑补新版本。
-
----
-
-## 6. 可复用的设计套路
-
-下面这些模式在初级 system design 题里反复出现，是通用的解题手牌。写到相应场景时可以自然用上，并像范例那样把它讲透。
-
-- **抢共享资源，别"先查再改"，要"带条件地改、看影响行数"。** 并发下"查到空闲再置占用"两步之间有缝，会重复占用；改成一条 `UPDATE ... WHERE 仍空闲`、用影响行数判断成没成，就把竞态消掉了。（见 `examples/07` 的格口预留。）
-- **正确性归数据库，性能归缓存，各司其职。** 缓存的计数可以和数据库短暂偏差，只要真正的资源占用仍走数据库的条件更新兜底，缓存只负责让查询快、不承担正确性。（见 `examples/07`。）
-- **最终一致，先定死"谁是权威"。** 两个副本会短暂不一致、事后收敛时，必须明确以谁为准（谁的动作才是事实），否则收敛方向会错。（见 `examples/08` 以边缘设备日志为权威。）
-- **自包含凭证支持离线校验。** 让验证方不依赖中心系统的办法，是把校验所需的信息和可信性（如签名）放进凭证本身。（见 `examples/08` 的签名取件码。）
-- **认清题的性质，敢于不加。** 写很轻、规模很小的题，就该交出一服务一库的极简方案，硬凑分布式反而暴露判断力不足。（见 `examples/06`、`examples/09`。）
-- **周期性活儿走索引、别全表扫；产生与发送用队列解耦。** 定时批处理要靠索引只碰目标那一小段数据；大量通知的"产生"和"发送"用消息队列隔开，产生侧只管快、发送侧慢慢重试。（见 `examples/10`。）
-
-这些是常见手牌，不是必用清单。跟着题目的真实需求选，不要为了炫技硬塞。
+- **Two-layer functions**: section 3 is low-level atomic operations, section 4 is business orchestration; business functions do their work only by calling low-level functions, and never touch storage directly.
+- **Inputs and outputs are always pydantic models**, clearly named in pairs, e.g. `XxxRequest` and `XxxResult`.
+- **Function bodies carry only commented steps, no real implementation.** The point is to make clear "how many steps, what each step does, who it calls, and which steps form one transaction," so the reader understands the logic from the comments.
+- **Transaction boundaries must be called out in the comments**, e.g. "step 2 and step 3 go in the same transaction, to avoid a half-finished state."
+- Handle the edge cases: no history on first run, empty lists, concurrent races, etc.; the comments must state the base case and not default to the happy path.
 
 ---
 
-## 7. 写完自查清单
+## 5. How to write a progressive series
 
-每篇收尾前，逐条对照。这些点都是真实评审反复抓到的问题，过一遍能挡掉绝大多数硬伤。
+When the same use case is split across several chapters that add difficulty step by step (`examples/06` through `08` are the worked example: single site, to city-wide network, to open platform), keep three extra rules:
 
-- **函数签名对得上调用点。** 第 4 节调用的每个函数，在第 3 节（或明确说的"沿用某篇"）都有定义，且参数、返回类型和调用处用法一致。
-- **复用旧篇函数但用法变了的，已重新定义签名**（见第 5 节）。
-- **每个实体的每个字段都有一句话说明**，没有只写名字的字段。
-- **第 5 节每条需求都对账到了第 4 节某个函数的某一步**，没有悬空的需求，也没有把留作深挖的问题说成已解决。
-- **第 6 节每个建筑块都点了"为什么不选替代品"**，不是只说选了什么。
-- **边界情形有交代**：首次 / 空 / 并发 / 离线窗口等 base case 在注释里写清楚了。
-- **建了的实体有函数用它**，否则在第 1 节明说"本版从略"，不留悬空实体。
-- **章节内 step 编号引用一致**：正文里引用"第 N 步"时，和代码 stub 里的编号对得上（改动 stub 编号后记得回头改引用）。
-- **架构那一节不偏短**，组件职责和数据流都展开了，深挖点标了三到四个。
-- **每一节都是旁白加对话加产出物三样交织**，没有哪一节退化成纯结论段落；后面的需求、选型、架构三节同样用面试官与学生的对话推进，讲解都放在旁白里，对话一律用 markdown 引用块。
+- **The use case does not change; only boundaries are added.** The business essence of every chapter is the same one thing; difficulty is stacked on by adding boundary conditions (multiple instances, concurrency, scale, offline, multi-party), not by swapping the problem.
+- **Only add, never overturn.** Each new chapter reuses the previous chapter's entities, low-level functions, and two-layer structure, and adds new entities and new functions on top. Section 1 must explicitly list which boundaries this version adds.
+- **If you reuse an old function but its usage changed, you must redefine its signature.** This is the easiest place to go wrong: if you carry over a function from the previous chapter but this version's call of it exceeds the original signature (more parameters, return value changes from a single item to a list), you must explicitly redefine it in this chapter's section 3 and point out that it belongs to the "signature changed" category; do not assume the reader will imagine the new version.
+
+---
+
+## 6. Reusable design patterns
+
+The patterns below recur in junior system-design problems; they are general problem-solving hand-cards. When you hit the matching scenario you can use them naturally, and explain them fully the way the worked examples do.
+
+- **To grab a shared resource, do not "read then write"; do a conditional update and check the affected row count.** Under concurrency there is a gap between "read that it is free" and "set it occupied," causing double-occupancy; changing it to a single `UPDATE ... WHERE still-free` and judging success by the affected row count kills the race. (See the slot reservation in `examples/07`.)
+- **Correctness belongs to the database, performance belongs to the cache; each to its own job.** The cache's count may diverge briefly from the database, as long as the real resource occupancy still falls back to the database's conditional update; the cache only makes queries fast and does not carry correctness. (See `examples/07`.)
+- **For eventual consistency, first nail down "who is the authority."** When two replicas can be briefly inconsistent and converge afterward, you must make clear which one is the source of truth (whose action is the fact), otherwise convergence goes the wrong way. (See `examples/08`, where the edge-device log is the authority.)
+- **A self-contained credential supports offline validation.** The way to make the verifier not depend on the central system is to put the information needed for validation and its trustworthiness (such as a signature) into the credential itself. (See the signed pickup code in `examples/08`.)
+- **Recognize the nature of the problem, and dare not to add.** A problem that writes very light and runs at very small scale deserves a minimal one-service-one-database solution; forcing distribution onto it instead exposes weak judgment. (See `examples/06`, `examples/09`.)
+- **Periodic work goes by index, not full-table scan; produce and send are decoupled with a queue.** A scheduled batch job should touch only the small target slice via an index; the "produce" and "send" of large notification volumes are separated with a message queue, so the produce side only has to be fast while the send side retries slowly. (See `examples/10`.)
+
+These are common hand-cards, not a mandatory checklist. Choose by the problem's real requirements; do not stuff them in to show off.
+
+---
+
+## 7. Self-check list before finishing
+
+Before wrapping up each tutorial, go through these one by one. These are all problems that real reviews caught over and over; a pass through them blocks the vast majority of hard errors.
+
+- **Function signatures match the call sites.** Every function called in section 4 is defined in section 3 (or an explicitly stated "carried over from chapter X"), with parameters and return type consistent with how the call site uses it.
+- **Any reused old-chapter function whose usage changed has been redefined** (see section 5).
+- **Every field of every entity has a one-sentence description**; no field is written with just its name.
+- **Every requirement in section 5 is reconciled to a specific step of a specific function in section 4**; no dangling requirement, and no problem left for a deep dive described as solved.
+- **Every building block in section 6 states "why not the alternatives"**, not just what was picked.
+- **Edge cases are addressed**: first-run / empty / concurrent / offline-window and other base cases are written into the comments.
+- **Every entity created has a function that uses it**; otherwise section 1 explicitly says "omitted in this version," leaving no dangling entity.
+- **Step-number references are consistent within a section**: when the body refers to "step N," it matches the numbering in the code stub (after changing a stub's numbering, remember to go back and fix the references).
+- **The architecture section is not short**: component responsibilities and data flow are both expanded, and three to four deep-dive points are marked.
+- **Every section is woven from all three of narration plus dialogue plus artifacts**; no section degenerates into pure conclusion paragraphs; the later requirements, selection, and architecture sections are equally driven by interviewer-and-candidate dialogue, with the explanation kept in the narration, and the dialogue always in markdown blockquotes.

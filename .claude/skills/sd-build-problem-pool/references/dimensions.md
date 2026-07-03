@@ -1,39 +1,39 @@
-# 题库维度定义（生成 pool.md 的源）
+# Dimension definitions (the source for generating pool.md)
 
-> 这是 `sd-build-problem-pool` 生成题库时唯一的维度权威。它定义三个维度的 enum：考察方向、难度、行业。生成时按这里的规则填数、造种子。改维度只改这里。
+> This is the single authority for the dimensions when `sd-build-problem-pool` generates the problem pool. It defines three dimension enums: focus area, difficulty, and industry. Generate seeds by filling counts and building seeds according to the rules here. To change a dimension, change it only here.
 
-## 维度一：考察方向（重心）enum — C1 到 C11
+## Dimension 1: focus area (center of gravity) enum — C1 to C11
 
-每个方向有一条**天然难度带**：难度和方向强相关，纯建模不可能难、百万扇出不可能易。生成时只在带内的难度上出题，带外难度出 0 个。
+Every focus area has a **natural difficulty band**: difficulty and focus area are strongly correlated — pure modeling is never hard, million-connection fan-out is never easy. When generating, only produce problems at the difficulties inside the band, and produce 0 outside the band.
 
-| 前缀 | 名称 | 考点 / 手牌（答案方向，不进题面） | 天然难度带 | 参考章节 | 行业灵感（造题时轮换，别照抄） |
-|------|------|------------------------------|-----------|---------|--------------------------|
-| C1 | 纯数据建模 | 实体/属性/关系，1-1、1-多、多-多，junction 挂属性 | 易 | 02、09 | 美食、阅读、健身、求职、宠物、生活收藏 |
-| C2 | 建模 + 小算法 | 模型之上一段图 / 分配 / 匹配 / 聚合计算 | 易、中 | 09 | 社交、游戏、体育、出行、生活 |
-| C3 | 资源分配 + 并发 | 抢共享资源，条件更新看影响行数、超时释放、缓存余量 | 易、中 | 06、07 | 物流、健身、办公、餐饮、出行、演出 |
-| C4 | 定时任务 + 通知扇出 | 走索引别全表扫，产生与发送队列解耦，幂等、去重 | 中 | 10、07 | 生活、SaaS、阅读、医疗、电商、社交 |
-| C5 | 存储分层 + 网络分发 | 对象存储、冷热分层、CDN、异步转码、哈希去重、签名 URL | 中、难 | 12 | 媒体、生产力、教育、娱乐 |
-| C6 | 实时 + 地理 | 位置洪流拆读写、地理索引就近查询、ETA、实时可用状态 | 中、难 | 13 | 出行、外卖、服务、交通 |
-| C7 | 集成 + 状态机 | 多渠道幂等接入、业务状态机、跨系统补偿、saga、对账 | 难 | 14 | 客服、电商、保险、金融、生产力 |
-| C8 | 一致性 + 金融正确性 | Decimal 金额、幂等扣款、双分录账本、定权威对账、exactly-once | 难 | 15 | 金融、支付、云服务、电商 |
-| C9 | 网络 + 规模 / 扇出 | 百万长连接、两级扇出、长连 vs 轮询、限流采样、seq 补发 | 难 | 16 | 直播、电商、博彩、媒体、游戏 |
-| C10 | 最终一致 + 离线边缘 | 边缘离线校验、自包含签名凭证、定权威收敛、重连对账 | 难 | 08 | 物流、生产力、零售、出行、智能家居 |
-| C11 | 地理调度 + 容量均衡 | 就近推荐并预留、城市级容量均衡、削峰、负载分配 | 难 | 08 | 物流、外卖、电商、出行 |
+| ID | Name | Focus / reusable patterns (hand-cards; answer-side, never in the prompt) | Difficulty band | Ref chapters | Industry inspiration (rotate when building; do not copy verbatim) |
+|----|------|------|------|------|------|
+| C1 | Pure data modeling | entities/attributes/relationships; 1-1, 1-many, many-many; junction carries attributes | easy | 02, 09 | food, reading, fitness, job-hunt, pets, collections |
+| C2 | Modeling + light algorithm | a graph / allocation / matching / aggregation step on top of the model | easy, medium | 09 | social, gaming, sports, mobility, life |
+| C3 | Resource allocation + concurrency | grab a shared resource; conditional update by affected rows; timeout release; cached availability | easy, medium | 06, 07 | logistics, fitness, office, dining, mobility, events |
+| C4 | Scheduled jobs + notification fan-out | scan by index not full-table; decouple produce/send with a queue; idempotent, dedup | medium | 10, 07 | life, SaaS, reading, healthcare, retail, social |
+| C5 | Storage tiering + content delivery | object storage; hot/cold tiering; CDN; async transcode; hash dedup; signed URLs | medium, hard | 12 | media, productivity, education, entertainment |
+| C6 | Real-time + geo | location firehose split read/write; geo-index nearby query; ETA; live availability | medium, hard | 13 | mobility, food-delivery, services, transit |
+| C7 | Integration + state machine | multi-channel idempotent intake; business state machine; cross-system compensation; saga; reconciliation | hard | 14 | support, retail, insurance, fintech, productivity |
+| C8 | Consistency + financial correctness | Decimal money; idempotent charge; double-entry ledger; define-the-authority reconciliation; exactly-once | hard | 15 | fintech, payments, cloud, retail |
+| C9 | Network + scale / fan-out | millions of long connections; two-level fan-out; long-conn vs polling; rate-limit + sampling; seq backfill | hard | 16 | live, retail, betting, media, gaming |
+| C10 | Eventual consistency + offline edge | edge offline validation; self-contained signed credential; define-the-authority convergence; reconnect reconciliation | hard | 08 | logistics, productivity, retail, mobility, smart-home |
+| C11 | Geo-scheduling + capacity balancing | nearby recommend-and-reserve; city-wide capacity balancing; load shedding; load distribution | hard | 08 | logistics, food-delivery, retail, mobility |
 
-## 维度二：难度 enum
+## Dimension 2: difficulty enum
 
-| 难度 | 对应经验 | 主战场 |
-|------|---------|-------|
-| 易 | 0-2 年 | 建模 + API 就基本达标 |
-| 中 | 初级顶 / 中级入门 | 建模收窄，系统露头（缓存、队列、定时、地理初步） |
-| 难 | 2-5 年 | 薄建模厚系统（分布式、扇出、一致性、集成、规模） |
+| Difficulty | Matching experience | Main battleground |
+|------------|--------------------|--------------------|
+| easy | 0-2 years | modeling + API basically clears the bar |
+| medium | top of junior / entry of mid-level | modeling narrows, systems surface (cache, queue, scheduling, early geo) |
+| hard | 2-5 years | thin modeling, thick systems (distributed, fan-out, consistency, integration, scale) |
 
-## 维度三：行业 enum（故事皮，全部北美产品）
+## Dimension 3: industry enum (story skin, all North American products)
 
-只换外壳，不换考点。造题时给同一考察方向的多道题轮换不同行业，别扎堆。
+Swap only the shell, never the focus. When building multiple problems for the same focus area, rotate through different industries — do not cluster on one.
 
-零售电商、社交、外卖物流、出行交通、媒体流媒体、金融支付、生产力 SaaS、旅行酒店、健康健身、直播游戏、智能家居 IoT、在线教育、阅读、餐饮、宠物、医疗、客服、保险、演出、游戏、服务。
+retail, social, food-delivery, mobility, media, fintech, payments, cloud, productivity, travel, fitness, healthcare, live, gaming, smart-home, education, reading, dining, pets, support, insurance, events, logistics, office, services, transit, sports.
 
-## 避开的烂大街题（硬性）
+## Overused-classic problems to avoid (hard rule)
 
-URL 短链、news feed / 信息流、聊天 IM、打车（Uber/Lyft 主流程）、停车场、电梯、自动售货机、井字棋。造题一律绕开这些经典面试题，选读者生活里真实遇到过、有直觉的北美场景。
+URL shortener, news feed, chat/IM, ride-hailing main flow, parking lot, elevator, vending machine, tic-tac-toe. When building problems, always steer clear of these classic interview questions. Pick real North American scenarios that readers have actually encountered in daily life and have intuition for.
