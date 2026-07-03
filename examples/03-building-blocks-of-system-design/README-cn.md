@@ -42,6 +42,8 @@
 
 **竞品与相关。** AWS 上是 EC2，其他云有 GCP Compute Engine、Azure VM。开源自建可以用 KVM、Proxmox 搭虚拟化。再往下一层是物理裸金属（AWS Bare Metal），再往上一层就是下面的容器。
 
+**深入阅读。** [虚拟机与裸算力教程](tutorials/vm-bare-compute-cn.md)。
+
 ### 容器编排
 
 **是什么。** 把应用打包成容器，再由编排系统统一调度、扩缩、自愈的一套东西。Kubernetes（K8s）是这一层事实上的标准，负责决定哪个容器在哪台机器上跑、挂了自动拉起。
@@ -49,6 +51,8 @@
 **解决什么问题。** 当你有几十上百个服务要部署、要滚动升级、要按负载自动扩缩容时，手动管虚拟机就崩了。容器编排把"一堆机器"抽象成"一个资源池"，你只声明想要的状态，它负责逼近。
 
 **竞品与相关。** 开源是 Kubernetes，几乎一统天下，早年的 Docker Swarm、Mesos 现已式微。AWS 托管形态有 EKS（托管 K8s）和 ECS（AWS 自家编排），跑容器还有免运维的 Fargate。
+
+**深入阅读。** [容器编排教程](tutorials/container-orchestration-cn.md)。
 
 ### 平台即服务 PaaS
 
@@ -58,6 +62,8 @@
 
 **竞品与相关。** AWS 有 Elastic Beanstalk、App Runner、Amplify（偏前端全栈）。独立平台有 Heroku、Render、Fly.io、Vercel。往下自由度更高的是容器编排，往上更省心的是 Serverless。
 
+**深入阅读。** [平台即服务 PaaS 教程](tutorials/paas-cn.md)。
+
 ### Serverless 函数
 
 **是什么。** 你只上传一段函数代码，连服务器和容器都不用管，平台在有请求时才拉起、跑完就回收，按调用次数和运行时长收费。
@@ -65,6 +71,8 @@
 **解决什么问题。** 适合事件驱动、流量波动大、又不想为闲置付费的场景，比如上传图片后触发压缩、定时任务、轻量 API。缺点是有冷启动延迟、单次执行有时长上限。
 
 **竞品与相关。** AWS 是 Lambda，是这个品类的开创者，其他云有 GCP Cloud Functions、Azure Functions。开源自建可以用 Knative、OpenFaaS，架在自己的 K8s 上。
+
+**深入阅读。** [Serverless 函数教程](tutorials/serverless-functions-cn.md)。
 
 ---
 
@@ -80,6 +88,8 @@
 
 **竞品与相关。** 开源是 PostgreSQL、MySQL（及其分支 MariaDB）。AWS 托管是 RDS（托管上面这些引擎）和 Aurora（AWS 自研、兼容 MySQL 和 PostgreSQL 的云原生版）。
 
+**深入阅读。** [关系型数据库教程](tutorials/relational-database-cn.md)。
+
 ### 分布式 SQL 与 NewSQL
 
 **是什么。** 对外保留 SQL 和事务语义，对内自动把数据分片到多节点、水平扩展的数据库，想同时要"关系库的好用"和"NoSQL 的扩展性"。
@@ -88,6 +98,8 @@
 
 **竞品与相关。** 开源是 CockroachDB、TiDB、Vitess（MySQL 分片中间件）。云上有 Google Spanner、AWS Aurora Limitless。传统做法则是在关系库上做分库分表。
 
+**深入阅读。** [分布式 SQL 与 NewSQL教程](tutorials/distributed-sql-newsql-cn.md)。
+
 ### 时序数据库
 
 **是什么。** 专门存"带时间戳、只追加"的数据（监控指标、传感器读数、行情），按时间高效写入和范围聚合，还能自动降采样、过期。
@@ -95,6 +107,8 @@
 **解决什么问题。** 监控、物联网、金融行情这类数据量大、按时间查询为主的场景，用普通关系库存会又慢又胀，时序库专门优化了这条路。
 
 **竞品与相关。** 开源是 InfluxDB、TimescaleDB（架在 PostgreSQL 上）、Prometheus 的存储层。AWS 是 Timestream。它和可观测性一节的指标监控高度相关。
+
+**深入阅读。** [时序数据库教程](tutorials/time-series-database-cn.md)。
 
 ---
 
@@ -110,6 +124,8 @@
 
 **竞品与相关。** AWS 是 DynamoDB（全托管、弹性极强）。开源有 Riak，Redis 也常被当键值库用。宽列、文档库本质上都是在键值之上加了更丰富的结构。
 
+**深入阅读。** [键值存储教程](tutorials/key-value-store-cn.md)。
+
 ### 宽列存储
 
 **是什么。** 数据按"行键 + 列族"组织，一行可以有海量稀疏的列，为超高写入吞吐和横向扩展设计。Cassandra 是开源代表。
@@ -117,6 +133,8 @@
 **解决什么问题。** 时间线、消息记录、点赞流水这类"写得极多、按行键范围读"的海量场景，宽列库比关系库能扛得多，适合写多读少、schema 相对固定。
 
 **竞品与相关。** 开源是 Cassandra、HBase。AWS 是 Keyspaces（托管 Cassandra），Google 有 Bigtable。它和键值库的界线并不硬，很多系统把两者归为一类。
+
+**深入阅读。** [宽列存储教程](tutorials/wide-column-store-cn.md)。
 
 ### 文档数据库
 
@@ -126,6 +144,8 @@
 
 **竞品与相关。** 开源是 MongoDB，还有 Couchbase。AWS 托管是 DocumentDB（兼容 MongoDB 接口）。很多关系库（PostgreSQL 的 JSONB）也内建了文档能力，简单场景未必要单独上文档库。
 
+**深入阅读。** [文档数据库教程](tutorials/document-database-cn.md)。
+
 ### 图数据库
 
 **是什么。** 把数据存成"节点 + 边"，直接为关系遍历优化，查"朋友的朋友""这两点之间有没有路径"这类问题不用层层 join。Neo4j 是开源代表。
@@ -133,6 +153,8 @@
 **解决什么问题。** 社交关系、推荐、风控、知识图谱这类"关系本身就是主角"的场景，用关系库要写很痛苦的多层 join，图库天然擅长，可以回想第 02 篇的关注关系。
 
 **竞品与相关。** 开源是 Neo4j、JanusGraph、NebulaGraph。AWS 是 Neptune。很多时候关系不复杂，关系库加一张连接表就够了，未必要专门上图库。
+
+**深入阅读。** [图数据库教程](tutorials/graph-database-cn.md)。
 
 ---
 
@@ -148,6 +170,8 @@
 
 **竞品与相关。** 开源是 Redis、Memcached。AWS 是 ElastiCache 和 MemoryDB（带持久化的 Redis 兼容）。Redis 还能做分布式锁和轻量消息，所以在协调、消息两节会再出现。
 
+**深入阅读。** [分布式内存缓存教程](tutorials/in-memory-cache-cn.md)。
+
 ### 本地进程内缓存
 
 **是什么。** 直接活在应用进程内存里的缓存，读取零网络开销、纳秒级，但每个实例各存一份、容量受限于本机内存。
@@ -156,6 +180,8 @@
 
 **竞品与相关。** Java 有 Caffeine、Guava Cache、Ehcache，Go 有 bigcache、ristretto。常和分布式缓存组成两级缓存：先查本地，未命中再查 Redis。
 
+**深入阅读。** [本地进程内缓存教程](tutorials/local-in-process-cache-cn.md)。
+
 ### HTTP 与反向代理缓存
 
 **是什么。** 在反向代理或网关层缓存整个 HTTP 响应，命中就直接返回，请求根本到不了后端。Varnish、Nginx 的缓存模块是代表。
@@ -163,6 +189,8 @@
 **解决什么问题。** 页面、接口结果这类"同样的请求返回同样内容"的场景，在入口层缓存能挡掉大量重复计算和回源，是最省事的一层加速。
 
 **竞品与相关。** 开源是 Varnish、Nginx cache。CDN（下一节的 CloudFront、Cloudflare）本质上就是把这种缓存铺到全球边缘，三者是同一思路的不同部署位置。
+
+**深入阅读。** [HTTP 与反向代理缓存教程](tutorials/http-reverse-proxy-cache-cn.md)。
 
 ---
 
@@ -178,6 +206,8 @@
 
 **竞品与相关。** AWS 是 S3，接口已成行业标准。开源自建有 MinIO（S3 兼容）、Ceph。其他云有 GCP Cloud Storage、Azure Blob。冷数据可下沉到更便宜的 S3 Glacier。
 
+**深入阅读。** [对象存储教程](tutorials/object-storage-cn.md)。
+
 ### 块存储
 
 **是什么。** 提供一块可挂载的裸磁盘卷，操作系统把它当本地硬盘用，支持随机读写和低延迟。AWS 的 EBS 是典型。
@@ -186,6 +216,8 @@
 
 **竞品与相关。** AWS 是 EBS（配 EC2），其他云有 GCP Persistent Disk、Azure Disk。自建机房里对应的是 SAN、iSCSI。它和对象存储的区别是"裸盘随机读写"对"整块文件存取"。
 
+**深入阅读。** [块存储教程](tutorials/block-storage-cn.md)。
+
 ### 文件存储与共享文件系统
 
 **是什么。** 提供标准文件系统接口（目录、路径）、允许多台机器同时挂载读写的共享存储。AWS 的 EFS、FSx 是托管形态。
@@ -193,6 +225,8 @@
 **解决什么问题。** 多个实例要共享同一份文件（用户上传目录、共享配置、内容管理），又想用熟悉的文件读写接口时用它，定位介于块存储和对象存储之间。
 
 **竞品与相关。** AWS 是 EFS（NFS 协议）、FSx（Windows 和 Lustre）。开源自建有 NFS、GlusterFS、CephFS。要海量、要便宜、能接受整块存取，还是回对象存储。
+
+**深入阅读。** [文件存储与共享文件系统教程](tutorials/file-storage-shared-filesystem-cn.md)。
 
 ---
 
@@ -208,6 +242,8 @@
 
 **竞品与相关。** 开源是 RabbitMQ、ActiveMQ。AWS 托管是 SQS（全托管队列）和用于扇出的 SNS（发布订阅）。要"事件被多方反复消费"而不是消费即走，就该看下面的事件流。
 
+**深入阅读。** [消息队列教程](tutorials/message-queue-cn.md)。
+
 ### 事件流
 
 **是什么。** 把消息当成一条**持久、可重放的日志**来存，多个消费者各自记录读到哪、可以从任意位置回放。Kafka 是这一层的事实标准，为超高吞吐设计。
@@ -216,6 +252,8 @@
 
 **竞品与相关。** 开源是 Kafka，功能对标的有 Pulsar、Redpanda。AWS 托管是 MSK（托管 Kafka）和 Kinesis（AWS 自家流服务）。
 
+**深入阅读。** [事件流教程](tutorials/event-streaming-cn.md)。
+
 ### 流式计算
 
 **是什么。** 从消息流里实时地做聚合、过滤、连接、开窗计算的引擎，数据一到就算，而不是攒成批再跑。Flink 是这一层的开源标杆。
@@ -223,6 +261,8 @@
 **解决什么问题。** 实时大屏、实时风控、实时推荐这类"事件一来就要出结果"的场景。它常架在 Kafka 后面，把原始事件流实时加工成有用的结论。
 
 **竞品与相关。** 开源是 Flink、Spark Streaming、Kafka Streams。AWS 是 Kinesis Data Analytics、Managed Flink。和它相对的是离线批处理（下一节的 Spark、EMR）。
+
+**深入阅读。** [流式计算教程](tutorials/stream-processing-cn.md)。
 
 ---
 
@@ -238,6 +278,8 @@
 
 **竞品与相关。** 开源是 Elasticsearch、OpenSearch，轻量的有 Meilisearch、Typesense。AWS 托管是 OpenSearch Service。它常和 Logstash、Kibana 组成日志分析套件，与可观测性一节相通。
 
+**深入阅读。** [全文搜索教程](tutorials/full-text-search-cn.md)。
+
 ### 数据仓库与 OLAP
 
 **是什么。** 为"对海量历史数据做大规模聚合分析"而生的列式存储数据库，扫一亿行做 group by 也能秒回，和面向单笔事务的关系库（OLTP）是两个世界。
@@ -245,6 +287,8 @@
 **解决什么问题。** 做 BI 报表、经营分析、用户行为分析这类"扫大量行、算聚合"的查询。把这类分析放到数仓，避免它们拖垮线上业务库，这就是典型的 OLTP 和 OLAP 分家。
 
 **竞品与相关。** AWS 是 Redshift。开源和第三方有 ClickHouse（极快的列式库）、Snowflake、Google BigQuery。上游常用 Spark、dbt 做 ETL，把业务库数据清洗后灌进数仓。
+
+**深入阅读。** [数据仓库与 OLAP教程](tutorials/data-warehouse-olap-cn.md)。
 
 ### 数据湖与批处理
 
@@ -254,6 +298,8 @@
 
 **竞品与相关。** 计算引擎开源是 Spark、Hadoop、Trino。AWS 是 EMR（托管 Spark 和 Hadoop）、Athena（直接查 S3）、Glue（ETL）。湖底座常是 S3 加 Iceberg、Hudi、Delta Lake 表格式。
 
+**深入阅读。** [数据湖与批处理教程](tutorials/data-lake-batch-processing-cn.md)。
+
 ### 向量数据库
 
 **是什么。** 存储高维向量、按"相似度"而非精确匹配来检索的数据库，是语义搜索和大模型 RAG 的基础设施。给一个查询向量，返回最接近的一批。
@@ -261,6 +307,8 @@
 **解决什么问题。** 以图搜图、语义搜索、推荐、大模型检索增强（RAG）这类"找相似而不是找相等"的需求，靠它做近似最近邻检索。
 
 **竞品与相关。** 专用的有 Milvus、Qdrant、Weaviate、Pinecone。很多现有系统也加了向量能力：PostgreSQL 的 pgvector、Elasticsearch、Redis、AWS 的 OpenSearch 和 Aurora 都支持向量检索。
+
+**深入阅读。** [向量数据库教程](tutorials/vector-database-cn.md)。
 
 ---
 
@@ -276,6 +324,8 @@
 
 **竞品与相关。** 开源是 Nginx、HAProxy、Envoy。AWS 托管是 ELB，细分成 ALB（七层，按 HTTP 路由）和 NLB（四层，超高性能）。Envoy 还常作为服务网格（Istio）的数据面。
 
+**深入阅读。** [负载均衡与反向代理教程](tutorials/load-balancer-reverse-proxy-cn.md)。
+
 ### 内容分发网络 CDN
 
 **是什么。** 把静态内容缓存到全球各地的边缘节点，用户就近取，既快又能挡掉大量回源流量。
@@ -283,6 +333,8 @@
 **解决什么问题。** 加速图片、视频、JS/CSS、下载包这类静态资源的访问，降低延迟、减轻源站压力，还能扛掉一部分 DDoS。凡是面向全球用户的产品几乎都要用。
 
 **竞品与相关。** AWS 是 CloudFront。独立厂商有 Cloudflare、Fastly、Akamai。CDN 通常和对象存储搭配，源站放 S3、边缘由 CDN 分发。
+
+**深入阅读。** [内容分发网络 CDN 教程](tutorials/cdn-cn.md)。
 
 ### API 网关
 
@@ -292,6 +344,8 @@
 
 **竞品与相关。** 开源是 Kong、APISIX、Envoy。AWS 托管是 API Gateway，和 Lambda 搭配能快速搭出 Serverless API。网关和负载均衡职责有重叠，但网关更偏应用层的治理。
 
+**深入阅读。** [API 网关教程](tutorials/api-gateway-cn.md)。
+
 ### DNS 与域名解析
 
 **是什么。** 把域名翻译成 IP 的系统，是所有网络请求的第一跳。除了基础解析，现代 DNS 还能做按地理位置、按健康状态的智能路由。
@@ -299,6 +353,8 @@
 **解决什么问题。** 除了最基本的"域名找到服务器"，还用来做全局流量调度、故障转移（某区域挂了自动切走）、蓝绿发布时的流量切换。
 
 **竞品与相关。** AWS 是 Route 53（带健康检查和多种路由策略）。开源自建有 CoreDNS（K8s 默认 DNS）、Bind。CoreDNS 在容器环境里还承担服务发现。
+
+**深入阅读。** [DNS 与域名解析教程](tutorials/dns-cn.md)。
 
 ---
 
@@ -314,6 +370,8 @@
 
 **竞品与相关。** 开源是 ZooKeeper、etcd（K8s 的存储底座）。Redis 也能做简单分布式锁。云上没有完全对标的单品，能力被拆进了下面的服务发现和配置中心。
 
+**深入阅读。** [分布式协调教程](tutorials/distributed-coordination-cn.md)。
+
 ### 服务发现
 
 **是什么。** 维护一份"哪个服务有哪些健康实例、在哪个地址"的动态名册，让服务之间不用写死 IP 就能互相找到。
@@ -321,6 +379,8 @@
 **解决什么问题。** 微服务实例频繁扩缩、重启、换 IP，调用方不可能手工维护地址。服务发现让实例上线自动注册、下线自动摘除，调用方按名字查。
 
 **竞品与相关。** 开源是 Consul、etcd、CoreDNS。AWS 是 Cloud Map，配合 ELB 的目标组也能做。K8s 内置了基于 CoreDNS 的服务发现。
+
+**深入阅读。** [服务发现教程](tutorials/service-discovery-cn.md)。
 
 ### 配置中心
 
@@ -330,6 +390,8 @@
 
 **竞品与相关。** 开源是 Apollo、Nacos、Spring Cloud Config。AWS 是 AppConfig、Systems Manager Parameter Store。Nacos、Consul 同时兼配置和服务发现两职。
 
+**深入阅读。** [配置中心教程](tutorials/configuration-center-cn.md)。
+
 ### 密钥与凭证管理
 
 **是什么。** 集中、加密地保管密码、API key、证书、数据库凭证，按权限分发并自动轮换，避免密钥散落在代码和配置里。
@@ -337,6 +399,8 @@
 **解决什么问题。** 数据库密码、第三方 key 这些敏感凭证不该明文写进代码或配置文件。密钥管理统一加密存放、精细授权、定期轮换，是安全合规的基本要求。
 
 **竞品与相关。** 开源是 HashiCorp Vault。AWS 是 Secrets Manager（凭证、自动轮换）和 KMS（加密密钥）。它和实名认证那类敏感数据存储（第 02 篇案例一）在安全诉求上相通。
+
+**深入阅读。** [密钥与凭证管理教程](tutorials/secrets-management-cn.md)。
 
 ---
 
@@ -352,6 +416,8 @@
 
 **竞品与相关。** 开源是 Prometheus 加 Grafana。AWS 托管是 CloudWatch（指标、告警、看板一体）。时序数据库还有 InfluxDB、VictoriaMetrics。
 
+**深入阅读。** [指标与监控教程](tutorials/metrics-monitoring-cn.md)。
+
 ### 日志
 
 **是什么。** 把系统各处产生的离散事件（请求、错误、状态变更）按时间收集、集中存储、支持全文检索的一套东西。ELK、Loki 是主流开源方案。
@@ -360,6 +426,8 @@
 
 **竞品与相关。** 开源是 ELK（Elasticsearch、Logstash、Kibana）、Loki（更轻）。AWS 是 CloudWatch Logs、OpenSearch。它和全文搜索一节共用 Elasticsearch 这块底座。
 
+**深入阅读。** [日志教程](tutorials/logging-cn.md)。
+
 ### 链路追踪
 
 **是什么。** 给一次请求在多个服务间的流转打上同一个关联 ID，串起完整调用链，还原它经过了哪些服务、每一跳花了多久。
@@ -367,6 +435,8 @@
 **解决什么问题。** 微服务里一个慢请求或报错，可能横跨五六个服务。追踪告诉你它到底卡在哪一跳，没有它几乎无法排查跨服务的性能和故障问题。
 
 **竞品与相关。** 开源是 Jaeger、Zipkin，采集标准是 OpenTelemetry。AWS 是 X-Ray。指标、日志、追踪合起来就是可观测性三支柱，商业一体化方案有 Datadog、Grafana 全家桶。
+
+**深入阅读。** [链路追踪教程](tutorials/distributed-tracing-cn.md)。
 
 ---
 
