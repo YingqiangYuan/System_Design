@@ -219,5 +219,5 @@ __marimo__/
 # lesson-smith planning artifact (temporary)
 examples/draft-table-of-content.md
 
-# review artifacts (temporary)
-examples/_*_review.md
+# examples/ meta and working docs: underscore-prefixed files stay out of the repo
+examples/_*
