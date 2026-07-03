@@ -22,7 +22,7 @@
 
 **学生：** 那范围钉一下：用户、群组、记一笔支出并指定各人分摊、随时查谁欠谁、给出怎么还最省事。不做真实支付、不做多币种。
 
-**讲师：** 干净。这题的技术含量不在架构，在两处：一是把"谁付了、谁分摊"建模对，二是把一堆零散债务**简化成最少的几笔转账**。
+**讲师：** 干净。再补一个边界：群组成员的加入和退出这一版从略，假设群成员已经建好，我们只做记账和结算。这题的技术含量不在架构，在两处：一是把"谁付了、谁分摊"建模对，二是把一堆零散债务**简化成最少的几笔转账**。
 
 ---
 
@@ -166,6 +166,7 @@ class AddExpenseResult(BaseModel):
 
 def add_expense(req: AddExpenseRequest) -> AddExpenseResult:
     # step 1: 校验所有 shares 的 share_amount 之和等于 amount，不等就拒绝
+    #         （payer 和各 user 均假设为本群成员，成员校验本版从略，见第 1 节）
     # step 2: create_expense 建这笔支出
     # step 3: 对每个 ShareItem 调 add_split
     #         step 2 和 3 放在同一个事务里，避免建了支出却漏了分摊
@@ -183,7 +184,8 @@ class UserBalance(BaseModel):
 def compute_balances(group_id: int) -> list[UserBalance]:
     # step 1: list_group_expenses 取该群组所有支出
     # step 2: 每笔支出，payer 的净额加上 amount
-    # step 3: 每笔支出的每条 split，对应 user 的净额减去 share_amount
+    # step 3: 对每笔支出调 list_expense_splits 取其分摊，
+    #         每条 split 让对应 user 的净额减去 share_amount
     # step 4: 汇总每个人的净额返回；所有人净额之和必然为 0
     ...
 ```

@@ -165,19 +165,21 @@ def get_dashboard(user_id: int) -> Dashboard:
     ...
 ```
 
-接下来是这题的核心，两个由**定时任务**周期性调用的业务动作。先看到期提醒，它是一次典型的 fan-out。
+接下来是这题的核心，两个业务动作，但**触发方式不同**：一个由定时任务周期性调用（到期扫描），一个由"记一次扣费"的事件触发（涨价检测）。先看到期提醒，它由定时任务驱动，是一次典型的 fan-out。
 
 ```python
 def scan_and_send_reminders() -> None:
     # 每天由定时任务调用一次
     # step 1: find_active_due_within(3) 捞出未来 3 天内要扣费的订阅（走索引）
-    # step 2: 逐条构造一条提醒消息（"你的 Netflix 3 天后将扣 $15.99"）
+    # step 2: 逐条构造一条提醒消息，消息里带 user_id 和订阅信息
+    #         （"你的 Netflix 3 天后将扣 $15.99"）；收件邮箱不在这里查，
+    #         留给通知服务发送前用 user_id 解析，扫描只管快速产消息
     # step 3: 把每条提醒投进消息队列，由通知服务异步发邮件
     #         不在这里同步发邮件，几十万条会把任务拖死、也不好重试
     ...
 ```
 
-再看涨价检测，它挂在"记一次扣费"这个动作上。
+再看涨价检测。它不是定时跑的，而是**由外部上报一笔扣费来触发**。第 1 节说过，扣费是外部真实发生、我们只负责记录，所以每当一笔扣费被上报进来，就调下面这个函数记一笔、顺带比价。换句话说，它本身就是"上报一笔扣费"的入口，调用来源是外部账单事件，不是定时调度。
 
 ```python
 class RecordChargeResult(BaseModel):
@@ -190,9 +192,10 @@ def record_and_detect_hike(subscription_id: int, amount: Decimal,
     # step 1: get_recent_charges(subscription_id, 1) 取上一次扣费额
     # step 2: record_charge 记下这一次
     # step 3: advance_next_charge_date 把下次扣费日往后推一个周期
-    # step 4: 若这次 amount 比上一次高，把订阅的 amount 更新成新价，
+    # step 4: 若没有上一笔（这是首次扣费），不算涨价，直接返回
+    # step 5: 否则比价，这次比上一次高就把订阅 amount 更新成新价，
     #         并投一条"涨价了"的提醒进消息队列
-    # step 5: 返回是否涨价
+    # step 6: 返回是否涨价
     ...
 ```
 
@@ -224,11 +227,11 @@ sequenceDiagram
 
 **扫描性能，每天从千万订阅里捞出快到期的一批。** 靠 `find_active_due_within` 的 step 2：查询走 `next_charge_date` 上的索引，只碰未来几天那一小段，绝不全表扫。这条索引是这题性能的命根子，直接决定每天那次扫描是几秒还是几小时。
 
-**通知可靠且能扛量。** 靠 `scan_and_send_reminders` 的 step 3 和 `record_and_detect_hike` 的 step 4：提醒一律投进消息队列异步发。几十万条提醒同步发会把定时任务拖垮，邮件服务一抖动还会连累扫描；走队列则产生和发送解耦，失败自动重试，一条发不出去不影响其余。
+**通知可靠且能扛量。** 靠 `scan_and_send_reminders` 的 step 3 和 `record_and_detect_hike` 的 step 5：提醒一律投进消息队列异步发。几十万条提醒同步发会把定时任务拖垮，邮件服务一抖动还会连累扫描；走队列则产生和发送解耦，失败自动重试，一条发不出去不影响其余。
 
-**涨价检测的正确性。** 靠 `record_and_detect_hike` 的 step 1 和 step 4：拿上一次扣费额和这次比，高了才报警并更新记录价。用 `Decimal` 保证比较不受浮点误差干扰。
+**涨价检测的正确性。** 靠 `record_and_detect_hike` 的 step 1 和 step 5：拿上一次扣费额和这次比，高了才报警并更新记录价。用 `Decimal` 保证比较不受浮点误差干扰。
 
-**周期性推进不出错。** 靠 step 3 的 `advance_next_charge_date`，每记一次扣费就把下次日期按周期往后挪，保证同一次扣费不会被反复提醒。
+**周期性推进不出错。** 靠 `record_and_detect_hike` 里的 `advance_next_charge_date`，每记一次扣费就把下次日期按周期往后挪，让订阅进入下一个计费周期。要说清楚它的边界：这只保证扣费记录后不再按旧日期计算，**并不能保证提醒不重复**。扫描每天捞未来 3 天内到期的，同一条订阅在到期前会连着几天被捞到，去重是另一件事，列在第 7 节的深挖点里，不在这一版解决。
 
 ---
 
