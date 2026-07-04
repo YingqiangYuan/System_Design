@@ -22,7 +22,7 @@ The pool lives at `${CLAUDE_SKILL_DIR}/references/pool.md`, generated and mainta
 `$ARGUMENTS` may contain any combination, or be empty:
 
 - **difficulty**: `easy` / `medium` / `hard`.
-- **focus area**: a `C1` to `C11` prefix, or a direction keyword (e.g. `modeling`, `concurrency`, `fan-out`, `consistency`, `geo`). Map it to a prefix using the focus-area table at the top of pool.md.
+- **focus area**: a `C1` to `C14` prefix, or a direction keyword (e.g. `modeling`, `concurrency`, `fan-out`, `consistency`, `geo`, `permissions`, `ratings`, `search`). Map it to a prefix using the focus-area table at the top of pool.md.
 - **industry**: e.g. `fintech`, `food-delivery`, `live`, `healthcare`, matching the industry skin on a seed line.
 - **count**: a number, how many to draw (default 1, max 5).
 
@@ -40,7 +40,7 @@ grep -hE '^- `C' "${CLAUDE_SKILL_DIR}/references/pool.md" \
 To filter by dimension, add a pipe after `grep -hE '^- `C'` and before `awk`:
 
 - difficulty: `| grep '· hard ·'`
-- focus area: change the first `grep` pattern to `'^- `C8'`
+- focus area: change the first `grep` pattern to `'^- `C8-'` (keep the trailing `-`, or `` `C1`` would also match C10-C14)
 - industry: `| grep '· fintech'`
 - draw N: change the trailing `head -1` to `head -N`
 
@@ -51,7 +51,7 @@ If the filtered result is empty (no matching seed), tell the student that combin
 The drawn seed line is only a skeleton; you tell it as an interviewer's opener — one or two sentences, with some texture. Requirements:
 
 - **Use the interviewer's voice**, tossing it out naturally like the opening of `examples/16` section 1 — don't copy the seed line's wording.
-- **Give only the scenario, never the solution.** The `**Focus**: ...` part of the seed line is the answer direction and **must never appear in the prompt** — it's for the student to discover.
+- **Give only the scenario, never the solution.** The `**Focus**: ...` part of the seed line is the answer direction and **must never appear in the prompt** — it's for the student to discover. The `**Benchmark**: ...` part is student-visible product context and may inform the scenario, but weave it in naturally — don't recite it verbatim.
 - North American products, within everyday-knowledge range, avoiding overused classics.
 - Vary the wording each time — the same seed should not produce the same prompt every run.
 

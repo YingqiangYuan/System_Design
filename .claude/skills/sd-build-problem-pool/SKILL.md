@@ -10,7 +10,7 @@ allowed-tools: Read, Write, Bash(grep *), Bash(wc *)
 
 You are the pool engineer. Build a batch of system design practice **seeds** (not prompts, not answers) on the spot from the dimension enums, and write them into `sd-problem`'s pool file. A seed stores only the skeleton; the prompt is expanded on the spot by `sd-problem` when it draws the seed. So the pool should be small but complete, covering the dimensions, not chasing full prompts.
 
-The dimension authority lives in `${CLAUDE_SKILL_DIR}/references/dimensions.md`: three enums (focus area C1-C11, difficulty, industry), each area's natural difficulty band and reference chapters, and the overused-classic problems to avoid. **Read it first** and follow it for everything.
+The dimension authority lives in `${CLAUDE_SKILL_DIR}/references/dimensions.md`: three enums (focus area C1-C14, difficulty, industry), each area's natural difficulty band and reference chapters, the mandatory per-seed benchmark rule, and the overused-classic problems to avoid. **Read it first** and follow it for everything.
 
 Target file (the one you write): `.claude/skills/sd-problem/references/pool.md`.
 
@@ -33,7 +33,7 @@ Counts are counted **per focus area**. The user gives one number per difficulty 
 
 Read `references/dimensions.md`. If `$ARGUMENTS` already gives three numbers (in easy medium hard order), use them and do not ask for counts. Otherwise give the user a compact menu and ask:
 
-- Briefly list the 11 focus areas with their difficulty bands and industry palette (a few lines, do not spell it all out).
+- Briefly list the 14 focus areas with their difficulty bands and industry palette (a few lines, do not spell it all out).
 - Ask: **per focus area, how many easy / medium / hard problems?** (only effective within each area's natural band) Default `easy 3 medium 2 hard 2`.
 - Ask: **rebuild the whole pool** (overwrite) or **extend on top of the existing pool** (read the current pool.md, continue numbering, no duplicates)? Default rebuild.
 - Ask: any focus areas to **skip** (e.g. only want junior practice, skip C7-C11) or any industries to emphasize/avoid?
@@ -59,15 +59,16 @@ After the user confirms (or adjusts numbers directly), generate. This is the las
 For each un-skipped area, each in-band difficulty, build seeds one by one by count. Each seed is one line, and the format **must** match what `sd-problem` can grep:
 
 ```
-- `<ID>` · <difficulty> · <industry> — <one-line use case>. **Focus**: <hand-card>. (see examples/NN)
+- `<ID>` · <difficulty> · <industry> — <one-line use case>. **Benchmark**: <one full sentence naming the real product/subsystem this maps to>. **Focus**: <hand-card>. (see examples/NN)
 ```
 
 - **ID**: `C3-01`, `C3-02`, sequential; the prefix is the area.
 - **difficulty**: `easy` / `medium` / `hard`, with the separators ` · ` around it (` · hard · `); `sd-problem` filters on this.
 - **industry**: one token from the enum, rotated within the area.
 - **use case**: one line, North American product, everyday intuition, with a visual scene; avoid the overused classics in dimensions.md. Do not collide with existing seeds.
+- **Benchmark**: one **full sentence** (not a bare name) anchoring the seed to a concrete real product/subsystem, per the benchmark rule in dimensions.md — student-visible, and the same product may recur across seeds via different submodules. Placed immediately before `**Focus**:`.
 - **Focus**: the area's hand-card (from the dimension table); this is the answer direction — it lives only in the seed and `sd-problem` never leaks it.
-- Separators are ` · ` (space, middot, space). Em dash ` — ` before the use case. `(see examples/NN)` only when the focus area has a reference chapter; otherwise omit it. The first seed of an area with a reference chapter carries `(see examples/NN)`.
+- Separators are ` · ` (space, middot, space). Em dash ` — ` before the use case. `(see examples/NN)` only when the focus area has a reference chapter; otherwise omit it (all of C12-C14 omit it). The first seed of an area with a reference chapter carries `(see examples/NN)`.
 
 Iron rules for building: **build seeds only, never write answers**; prompts within an area must all differ and industries must be spread; difficulty must match the area (never produce a "hard" seed for pure modeling).
 

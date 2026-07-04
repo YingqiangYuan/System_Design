@@ -19,6 +19,9 @@ Every focus area has a **natural difficulty band**: difficulty and focus area ar
 | C9 | Network + scale / fan-out | millions of long connections; two-level fan-out; long-conn vs polling; rate-limit + sampling; seq backfill | hard | 16 | live, retail, betting, media, gaming |
 | C10 | Eventual consistency + offline edge | edge offline validation; self-contained signed credential; define-the-authority convergence; reconnect reconciliation | hard | 08 | logistics, productivity, retail, mobility, smart-home |
 | C11 | Geo-scheduling + capacity balancing | nearby recommend-and-reserve; city-wide capacity balancing; load shedding; load distribution | hard | 08 | logistics, food-delivery, retail, mobility |
+| C12 | Permissions & sharing | roles / ACL / visibility scopes; owner-editor-viewer; share-link tokens; junction carries the permission; inheritance vs override; effective-permission resolution | easy, medium | — | productivity, cloud, media, education, healthcare |
+| C13 | Rating, review & aggregate | review entity; one-review-per-user; denormalized average & count; multi-facet scores; helpfulness votes; weighted / decayed aggregate; recompute on write | easy, medium | — | retail, dining, travel, media, services |
+| C14 | Search, filter & faceted browse | normalized filterable attributes; facet counts; sort keys; cursor pagination; inverted / prefix index; fuzzy match; multi-signal ranking | easy, medium | — | retail, travel, dining, events, reading |
 
 ## Dimension 2: difficulty enum
 
@@ -33,6 +36,10 @@ Every focus area has a **natural difficulty band**: difficulty and focus area ar
 Swap only the shell, never the focus. When building multiple problems for the same focus area, rotate through different industries — do not cluster on one.
 
 retail, social, food-delivery, mobility, media, fintech, payments, cloud, productivity, travel, fitness, healthcare, live, gaming, smart-home, education, reading, dining, pets, support, insurance, events, logistics, office, services, transit, sports.
+
+## Benchmark rule (applies to every seed)
+
+Every seed must be anchored to a concrete, real product or subsystem — North American or globally famous — and the anchor is written as a **full explanatory sentence**, not a bare product name. The sentence says what that real system actually does, so the reader knows exactly which slice they are being asked to design. The same product may recur across many seeds as long as each maps to a **different submodule** (e.g. DoorDash's live courier-tracking map, its restaurant "near you & open now" feed, and a rating flow are three separate seeds). In the pool line this lives in the `**Benchmark**:` field, placed immediately before `**Focus**:`.
 
 ## Overused-classic problems to avoid (hard rule)
 
