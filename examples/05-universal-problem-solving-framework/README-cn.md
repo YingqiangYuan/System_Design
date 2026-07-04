@@ -25,13 +25,13 @@
 
 | 步骤 | 一句话 | 主要产出 | 关联篇章 |
 |-----|-------|---------|---------|
-| 澄清与定界 | 把模糊的题目问清楚、划定范围 | 粗粒度功能清单、明确的边界和假设 | 04 |
-| 建数据模型 | 找出实体、属性、关系 | 一张 ER 图 | 02 |
-| 长出 API | 把模型上的动作设计成接口 | 一组核心 API | 02 |
-| 串核心流程 | 把 API 按业务顺序连起来 | 几张关键流程图 | 01 / 02 |
-| 挂上需求 | 功能与非功能需求一起细化 | 需求清单加关键指标估算 | 04 |
-| 选建筑块 | 给每个需求挑组件 | 每个模块的选型 | 03 |
-| 画架构 | 拼成完整架构，标出深挖点 | 架构图加深挖清单 | 03 |
+| 澄清与定界 | 把模糊的题目问清楚、划定范围 | 粗粒度功能清单、明确的边界和假设 | [需求拆解](../04-feature-and-non-feature-requirements/README-cn.md) |
+| 建数据模型 | 找出实体、属性、关系 | 一张 ER 图 | [数据建模](../02-data-modeling/README-cn.md) |
+| 长出 API | 把模型上的动作设计成接口 | 一组核心 API | [数据建模](../02-data-modeling/README-cn.md) |
+| 串核心流程 | 把 API 按业务顺序连起来 | 几张关键流程图 | [重新认识系统设计](../01-rethinking-system-design/README-cn.md) / [数据建模](../02-data-modeling/README-cn.md) |
+| 挂上需求 | 功能与非功能需求一起细化 | 需求清单加关键指标估算 | [需求拆解](../04-feature-and-non-feature-requirements/README-cn.md) |
+| 选建筑块 | 给每个需求挑组件 | 每个模块的选型 | [建筑块](../03-building-blocks-of-system-design/README-cn.md) |
+| 画架构 | 拼成完整架构，标出深挖点 | 架构图加深挖清单 | [建筑块](../03-building-blocks-of-system-design/README-cn.md) |
 
 ```mermaid
 flowchart TD
