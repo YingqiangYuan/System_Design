@@ -221,3 +221,7 @@ examples/draft-table-of-content.md
 
 # examples/ meta and working docs: underscore-prefixed files stay out of the repo
 examples/_*
+
+# sd-mock / sd-tutor per-run student session output (local practice artifacts)
+mock-interviews/
+tutor-sessions/
