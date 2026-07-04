@@ -142,6 +142,7 @@
 - [x] **抽题 skill（`sd-problem`）** — `.claude/skills/sd-problem/`，`SKILL.md` + `references/pool.md`。真随机抽取（awk，兼容 macOS 无 shuf），按难度/重心/行业筛，只出题不给答案，带种子 id 串给 tutor/mock。pool 现有 66 种子占位，正式版由建库 skill 生成。
 - [x] **教学 skill（`sd-tutor`）** — `.claude/skills/sd-tutor/`，`SKILL.md` + `references/example-standard.md`（自包含的初级标准）+ `references/teaching-playbook.md`（诊断表 + 每步教法 + 无牌可打/认不出重心两个横切场景 + 难档答案文档变形）。定题 → 生成 standard 格式答案文档写进 `tutor-sessions/<folder>/answer.md` → 让学生读并说卡点 → 对症教学（可讲解）。
 - [x] **模拟 skill（`sd-mock`）** — `.claude/skills/sd-mock/`，`SKILL.md` + `references/design-template.md`（ascii 白板）+ `references/interviewer-playbook.md`（面试官准则 + 追问弹药 + 难度侧重 + 复盘结构）。定题不透题 → 建 `mock-interviews/<folder>/design.md` → 约 30 轮只面不教 → 写 `debrief.md`（点评挂到学生原话）→ 荐 `/sd-tutor` 看答案。
-- [ ] **17 到 21 正文** — 复盘段方法论章节。
+- [x] **17 正文（`README-cn.md`）** — 复盘段第一篇，教学生怎么用三件套：从读一遍到自己练、先读题库 pool.md、sd-problem 摸题库、sd-tutor 先自己设计再对答案吃透、sd-mock 不留情面模拟、语言可切换。中文源，markdown-style 合规。
+- [ ] **18 到 21 正文** — 复盘段其余方法论章节（读题层次、临场、补盲、赛后成长）。
 
 会话产物（`mock-interviews/`、`tutor-sessions/`）已 gitignore，是学生本地练习产出，不进仓库。
