@@ -1,5 +1,6 @@
 [project]
 name = "learn_system_design"
+description = "A complete from-scratch system design course — a reusable seven-step framework, ten interviewer-style practice problems, and AI agent sparring partners — that teaches you to reason through any design, not memorize answers."
 version = "0.1.1"
 requires-python = ">=3.12,<4.0"
 dependencies = [
