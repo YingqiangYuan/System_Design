@@ -2,8 +2,6 @@
 .claude/claude-code-messages.md
 .claude/settings.local.json
 .claude/skills/lesson-smith*
-# learn-this-project mentor apparatus — local-only, never publish
-.claude/skills/learn-this-project-*
 tmp
 
 # Byte-compiled / optimized / DLL files
