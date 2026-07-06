@@ -9,10 +9,10 @@ Track your progress from "opened a system-design course" to "can reason any open
 ## Checklist
 
 ### Setup
-- [ ] Clone the repo and switch to the `01-Learn-This-Project` branch
-- [ ] (Optional) Bootstrap the toolchain from the repo root: `mise install && mise run venv-create && mise run inst`
-- [ ] Open a Claude Code session at the repo root and confirm the slash commands are available: `/sd-problem`, `/sd-tutor`, `/sd-mock`, and the six `/learn-this-project-*` skills
-- [ ] Draw your first problem with `/sd-problem` and confirm it returns a **prompt only** (no answer) — this is the run-list entry point, per `docs/learn-this-project/01-knowhow-inventory.md`'s read-vs-run split
+- [X] Clone the repo and switch to the `01-Learn-This-Project` branch
+- [X] (Optional) Bootstrap the toolchain from the repo root: `mise install && mise run venv-create && mise run inst`
+- [X] Open a Claude Code session at the repo root and confirm the slash commands are available: `/sd-problem`, `/sd-tutor`, `/sd-mock`, and the six `/learn-this-project-*` skills
+- [X] Draw your first problem with `/sd-problem` and confirm it returns a **prompt only** (no answer) — this is the run-list entry point, per `docs/learn-this-project/01-knowhow-inventory.md`'s read-vs-run split
 
 ### Absorb (learn the content)
 - [ ] Run `/learn-this-project-absorb` in **Orient mode** for the high-level map and the `files to READ` (the `examples/` chapters) vs `files to RUN/DO` (the `/sd-*` skills) lists
