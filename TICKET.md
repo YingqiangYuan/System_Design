@@ -15,10 +15,10 @@ Track your progress from "opened a system-design course" to "can reason any open
 - [X] Draw your first problem with `/sd-problem` and confirm it returns a **prompt only** (no answer) — this is the run-list entry point, per `docs/learn-this-project/01-knowhow-inventory.md`'s read-vs-run split
 
 ### Absorb (learn the content)
-- [ ] Run `/learn-this-project-absorb` in **Orient mode** for the high-level map and the `files to READ` (the `examples/` chapters) vs `files to RUN/DO` (the `/sd-*` skills) lists
-- [ ] Read the theory chapters `examples/01-05` in order, then do the run-list: draw a problem, attempt it, then `/sd-mock` it, then `/sd-tutor` it (the same seed id chains all three)
-- [ ] Come back to `/learn-this-project-absorb` in **Context-dive mode** whenever a specific chapter or concept needs unpacking
-- [ ] Be able to explain the **three levels of abstraction** (ch01) and *why* the course installs this vocabulary before any technique
+- [X] Run `/learn-this-project-absorb` in **Orient mode** for the high-level map and the `files to READ` (the `examples/` chapters) vs `files to RUN/DO` (the `/sd-*` skills) lists
+- [X] Read the theory chapters `examples/01-05` in order, then do the run-list: draw a problem, attempt it, then `/sd-mock` it, then `/sd-tutor` it (the same seed id chains all three)
+- [X] Come back to `/learn-this-project-absorb` in **Context-dive mode** whenever a specific chapter or concept needs unpacking
+- [X] Be able to explain the **three levels of abstraction** (ch01) and *why* the course installs this vocabulary before any technique
 - [ ] Be able to explain why the **seven-step framework** builds the data model (step 2) before choosing building blocks (step 6) — the "data-model-first" principle (ch05)
 - [ ] Trace at least one **reusable pattern across chapters** and say why it recurs: conditional update (07/13/14), define-the-authority (08/15), or idempotency (06/14/15)
 - [ ] Be able to describe the **gear-shift** (ch11): what changes between the beginner block (06-10, thick model + API) and the advanced block (12-16, thin model + thick system)
