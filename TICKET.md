@@ -19,14 +19,14 @@ Track your progress from "opened a system-design course" to "can reason any open
 - [X] Read the theory chapters `examples/01-05` in order, then do the run-list: draw a problem, attempt it, then `/sd-mock` it, then `/sd-tutor` it (the same seed id chains all three)
 - [X] Come back to `/learn-this-project-absorb` in **Context-dive mode** whenever a specific chapter or concept needs unpacking
 - [X] Be able to explain the **three levels of abstraction** (ch01) and *why* the course installs this vocabulary before any technique
-- [ ] Be able to explain why the **seven-step framework** builds the data model (step 2) before choosing building blocks (step 6) — the "data-model-first" principle (ch05)
-- [ ] Trace at least one **reusable pattern across chapters** and say why it recurs: conditional update (07/13/14), define-the-authority (08/15), or idempotency (06/14/15)
-- [ ] Be able to describe the **gear-shift** (ch11): what changes between the beginner block (06-10, thick model + API) and the advanced block (12-16, thin model + thick system)
+- [X] Be able to explain why the **seven-step framework** builds the data model (step 2) before choosing building blocks (step 6) — the "data-model-first" principle (ch05)
+- [X] Trace at least one **reusable pattern across chapters** and say why it recurs: conditional update (07/13/14), define-the-authority (08/15), or idempotency (06/14/15)
+- [X] Be able to describe the **gear-shift** (ch11): what changes between the beginner block (06-10, thick model + API) and the advanced block (12-16, thin model + thick system)
 
 ### Quiz (verify understanding)
-- [ ] Run `/learn-this-project-quiz` in **Bank mode** — clear the floor (no ⚠️ partial / ❌ wrong on a 10-question round), where a passing answer engages **where to look + what + why**
-- [ ] Use **Open-ended mode** to drill 2-3 topics where you came up shallow (e.g. eventual vs strong consistency, the two-stage fan-out, the seed-pool architecture)
-- [ ] (If anything keeps coming up partial, go back to the relevant chapter or analysis doc, then re-quiz)
+- [-] Run `/learn-this-project-quiz` in **Bank mode** — clear the floor (no ⚠️ partial / ❌ wrong on a 10-question round), where a passing answer engages **where to look + what + why**
+- [-] Use **Open-ended mode** to drill 2-3 topics where you came up shallow (e.g. eventual vs strong consistency, the two-stage fan-out, the seed-pool architecture)
+- [-] (If anything keeps coming up partial, go back to the relevant chapter or analysis doc, then re-quiz)
 
 ### Elevate (see what's beyond)
 - [ ] Run `/learn-this-project-elevate`, explore 1-2 upgrade directions (e.g. a spaced-repetition ledger over `/sd-mock` sessions, or actually *building* one of the designed systems per the roadmap's `[learner]` axis)
