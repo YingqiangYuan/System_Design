@@ -24,19 +24,19 @@ Track your progress from "opened a system-design course" to "can reason any open
 - [X] Be able to describe the **gear-shift** (ch11): what changes between the beginner block (06-10, thick model + API) and the advanced block (12-16, thin model + thick system)
 
 ### Quiz (verify understanding)
-- [-] Run `/learn-this-project-quiz` in **Bank mode** — clear the floor (no ⚠️ partial / ❌ wrong on a 10-question round), where a passing answer engages **where to look + what + why**
-- [-] Use **Open-ended mode** to drill 2-3 topics where you came up shallow (e.g. eventual vs strong consistency, the two-stage fan-out, the seed-pool architecture)
-- [-] (If anything keeps coming up partial, go back to the relevant chapter or analysis doc, then re-quiz)
+- [X] Run `/learn-this-project-quiz` in **Bank mode** — clear the floor (no ⚠️ partial / ❌ wrong on a 10-question round), where a passing answer engages **where to look + what + why**
+- [X] Use **Open-ended mode** to drill 2-3 topics where you came up shallow (e.g. eventual vs strong consistency, the two-stage fan-out, the seed-pool architecture)
+- [X] (If anything keeps coming up partial, go back to the relevant chapter or analysis doc, then re-quiz)
 
 ### Elevate (see what's beyond)
-- [ ] Run `/learn-this-project-elevate`, explore 1-2 upgrade directions (e.g. a spaced-repetition ledger over `/sd-mock` sessions, or actually *building* one of the designed systems per the roadmap's `[learner]` axis)
-- [ ] **Converge each chosen direction into a concrete starter deliverable** (e.g. "add a `learner_state.json` schema + an append step at the end of the `/sd-mock` flow")
-- [ ] (Optional, high-value) Hand the deliverable to `/learn-this-project-absorb` in **Build mode** and actually build the first iteration
-- [ ] Note down "next small projects" that interest you
+- [X] Run `/learn-this-project-elevate`, explore 1-2 upgrade directions (e.g. a spaced-repetition ledger over `/sd-mock` sessions, or actually *building* one of the designed systems per the roadmap's `[learner]` axis)
+- [X] **Converge each chosen direction into a concrete starter deliverable** (e.g. "add a `learner_state.json` schema + an append step at the end of the `/sd-mock` flow")
+- [-] (Optional, high-value) Hand the deliverable to `/learn-this-project-absorb` in **Build mode** and actually build the first iteration
+- [-] Note down "next small projects" that interest you
 
 ### Interview (pressure-test yourself)
-- [ ] Run `/learn-this-project-interview`, complete a full mock session
-- [ ] Review the debrief; for the 3 weak-spot questions, return to quiz / absorb and re-cover the gap
+- [-] Run `/learn-this-project-interview`, complete a full mock session
+- [-] Review the debrief; for the 3 weak-spot questions, return to quiz / absorb and re-cover the gap
 
 ### Demo (learn to present)
 - [ ] Run `/learn-this-project-demo`, rehearse at least the 5-minute version (headline beat: run `/sd-mock` live, then show a graded debrief)
