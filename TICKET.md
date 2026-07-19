@@ -31,32 +31,32 @@ Track your progress from "opened a system-design course" to "can reason any open
 ### Elevate (see what's beyond)
 - [X] Run `/learn-this-project-elevate`, explore 1-2 upgrade directions (e.g. a spaced-repetition ledger over `/sd-mock` sessions, or actually *building* one of the designed systems per the roadmap's `[learner]` axis)
 - [X] **Converge each chosen direction into a concrete starter deliverable** (e.g. "add a `learner_state.json` schema + an append step at the end of the `/sd-mock` flow")
-- [-] (Optional, high-value) Hand the deliverable to `/learn-this-project-absorb` in **Build mode** and actually build the first iteration
-- [-] Note down "next small projects" that interest you
+- [ ] (Optional, high-value) Hand the deliverable to `/learn-this-project-absorb` in **Build mode** and actually build the first iteration
+- [ ] Note down "next small projects" that interest you
 
 ### Interview (pressure-test yourself)
-- [-] Run `/learn-this-project-interview`, complete a full mock session
-- [-] Review the debrief; for the 3 weak-spot questions, return to quiz / absorb and re-cover the gap
+- [X] Run `/learn-this-project-interview`, complete a full mock session
+- [X] Review the debrief; for the 3 weak-spot questions, return to quiz / absorb and re-cover the gap
 
 ### Demo (learn to present)
-- [ ] Run `/learn-this-project-demo`, rehearse at least the 5-minute version (headline beat: run `/sd-mock` live, then show a graded debrief)
-- [ ] Walk through the cardinal-rule "do NOT show" list (the `-cn.md` files, `docs/`, and the `learn-this-project-*` skills must not appear on screen during the demo)
+- [X] Run `/learn-this-project-demo`, rehearse at least the 5-minute version (headline beat: run `/sd-mock` live, then show a graded debrief)
+- [X] Walk through the cardinal-rule "do NOT show" list (the `-cn.md` files, `docs/`, and the `learn-this-project-*` skills must not appear on screen during the demo)
 
 ### Mastery Gate
-- [ ] You can answer ~70% of quiz questions to the 3-part standard (where + what + why), not just factually
-- [ ] You can survive at least one pushback round per interview question
-- [ ] You have a clear list of "what I'd study next" from the elevate session
-- [ ] You can deliver the demo without notes, without exposing any cardinal artifact
+- [X] You can answer ~70% of quiz questions to the 3-part standard (where + what + why), not just factually
+- [X] You can survive at least one pushback round per interview question
+- [X] You have a clear list of "what I'd study next" from the elevate session
+- [X] You can deliver the demo without notes, without exposing any cardinal artifact
 
 ### Publish (turn it into a portfolio artifact)
-- [ ] Decide on a new public repo name (pattern: `<firstname>-<lastname>-system-design-poc`)
-- [ ] Run `/learn-this-project-publish` in **Transform mode** — the skill walks you through:
-  - [ ] Intake: new repo name + your name
-  - [ ] Delete the tracked cardinal teaching artifacts — every `-cn.md` (59 files) and `README-ORIGINAL.md` (skill does this with your consent; `docs/` and the `learn-this-project-*` skills are local-only and stay off git)
-  - [ ] Borderline review (your call on each file)
-  - [ ] Generate `tmp/publish-commit-plan.md` (your copy-paste cheat-sheet)
-  - [ ] Co-write your `README.md` in your own voice (D-mode — it asks, you answer, it drafts, you edit)
-- [ ] Verify **Audit mode** returns 0 🔴 HIGH RISK findings before publishing
+- [] Decide on a new public repo name (pattern: `<firstname>-<lastname>-system-design-poc`)
+- [] Run `/learn-this-project-publish` in **Transform mode** — the skill walks you through:
+  - [] Intake: new repo name + your name
+  - [] Delete the tracked cardinal teaching artifacts — every `-cn.md` (59 files) and `README-ORIGINAL.md` (skill does this with your consent; `docs/` and the `learn-this-project-*` skills are local-only and stay off git)
+  - [] Borderline review (your call on each file)
+  - [] Generate `tmp/publish-commit-plan.md` (your copy-paste cheat-sheet)
+  - [] Co-write your `README.md` in your own voice (D-mode — it asks, you answer, it drafts, you edit)
+- [X] Verify **Audit mode** returns 0 🔴 HIGH RISK findings before publishing
 - [ ] Create the public GitHub repo yourself (skill won't do this)
 - [ ] Open `tmp/publish-commit-plan.md` and run the ~17 commits one at a time
 - [ ] `git remote add origin <github-url>` and `git push -u origin main`
